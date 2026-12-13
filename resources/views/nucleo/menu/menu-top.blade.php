@@ -53,11 +53,6 @@
 					<i class="fas fa-caret-down"></i>
 				</a>
 				<ul class="dropdown-menu dropdown-user">
-					{{-- <li>
-						<a href="{{ route('app.downloads.index') }}">
-							<i class="fas fa-download fa-fw"></i> Descargas
-						</a>
-					</li> --}}
 					@if (auth()->guard('web')->user()->hasAnyRole(['admin', 'owner']) ||
 							auth()->guard('web')->user()->can(['app-logs']))
 						<li>

@@ -318,7 +318,7 @@ Destinatarios en la configuración del módulo. Se elimina la apertura del redac
 | Firestore `usuarios` + hoja de usuarios | Cuentas corporativas (cédula, nombre, correo, cargo, empresa, ciudad, estado) | Importador `gh:importar-usuarios {archivo}` con `--dry-run` y `--verificar`, desde un .xlsx o .json exportado. Llena `TERCEROS` (busca o crea) y `TIC_DIRECTORIO`. |
 | Hoja de peticiones | Histórico de solicitudes (Firestore borra las respondidas) | Opcional: se importa como solicitudes `COMPLETADA` con su fecha. |
 | Firestore `presupuesto_*` | Plazas, ocupaciones, ajustes y movimientos | Exportar a .json e importar con `gh:importar-presupuesto`. Si no hay forma de exportarlo, se arranca desde el Excel de nómina más reciente (D10). |
-| Firestore `Equipos` y `Asignaciones` | Inventario | Ya está pendiente en la Plataforma TI (hoja FOR-TI-004, `TRASPASO.md` §5). Se cruza contra lo que traiga Firestore. |
+| Firestore `Equipos` y `Asignaciones` | Inventario | Ya está pendiente en la Plataforma TI (hoja FOR-TI-004). Se cruza contra lo que traiga Firestore. |
 
 ---
 

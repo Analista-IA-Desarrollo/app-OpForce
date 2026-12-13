@@ -75,10 +75,6 @@ class SendEmailInventarioBatch extends Job implements ShouldQueue
     private function getEmails($model)
     {
         $emails = User::role(['compras', 'compras-admin'])->pluck('email')->toArray();
-        // $cedulas = explode(',', $model->bodega->BODE_OBSERVACIONES);
-        // $mailUsers = User::whereIn('cedula', $cedulas)->select('email')->get()->toArray();
-        // $mailUserEmails = array_column($mailUsers, 'email');
-        // $emailsCompras = array_merge($emailsCompras, $mailUserEmails);
 
         return $emails;
     }

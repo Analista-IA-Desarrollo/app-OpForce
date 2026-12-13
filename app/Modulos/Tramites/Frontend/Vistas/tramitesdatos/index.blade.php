@@ -5,10 +5,6 @@
 	<div class="row">
 		<span id="titulo">Trámites Datos {{ $trash ? 'Eliminados' : '' }}</span>
 		<span id="btns-top" class="pull-right">
-			{{-- <a class='btn btn-primary' role='button' href="{{ route($route . '.create') }}" data-tooltip="tooltip" title="Crear Nuevo"
-				name="create">
-				<i class="fas fa-plus" aria-hidden="true"></i>
-			</a> --}}
 		</span>
 	</div>
 @endsection

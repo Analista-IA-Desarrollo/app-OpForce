@@ -33,9 +33,10 @@ class CreateCcAsistenciasJornadasCarguesTable extends Migration
                 ->constrained('CC_CARGUES', 'CARG_ID')
                 ->comment('Cargue asociado, opcional para asistencias independientes');
 
-            $table->foreignId('PLNT_ID')
+            // La llave hacia CC_PLANTAS la agrega 2026_09_08_000001_create_cc_plantas_table
+            // (esa tabla se crea después; así la instalación desde cero no falla).
+            $table->unsignedBigInteger('PLNT_ID')
                 ->nullable()
-                ->constrained('CC_PLANTAS', 'PLNT_ID')
                 ->comment('Planta donde se registra la asistencia');
 
             $table->date('CASI_FECHA')

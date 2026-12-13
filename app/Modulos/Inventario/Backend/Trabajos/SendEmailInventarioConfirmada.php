@@ -5,9 +5,9 @@ namespace App\Modulos\Inventario\Backend\Trabajos;
 /** Avisa que una entrada de inventario fue confirmada. */
 class SendEmailInventarioConfirmada extends NotificarEntradaInventario
 {
-    protected function vista(): string
+    protected function estado(): string
     {
-        return 'nucleo.correos.info_entradainventario_confirmada';
+        return 'confirmada';
     }
 
     protected function asunto(int|string $id): string

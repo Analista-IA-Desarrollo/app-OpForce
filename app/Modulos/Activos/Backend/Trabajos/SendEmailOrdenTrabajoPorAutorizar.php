@@ -41,10 +41,11 @@ class SendEmailOrdenTrabajoPorAutorizar extends Job implements ShouldQueue
     {
         $ordentrabajo = $this->ordentrabajo;
         $emails = array_unique($this->emails ?? []);
-        $view = 'nucleo.correos.info_ordentrabajo_por_autorizar';
+        $view = 'nucleo.correos.info_ordentrabajo';
+        $estado = 'por_autorizar';
 
         try {
-            Mail::send($view, compact('ordentrabajo'), function ($message) use ($ordentrabajo, $emails) {
+            Mail::send($view, compact('ordentrabajo', 'estado'), function ($message) use ($ordentrabajo, $emails) {
                 $message->subject('Orden de Trabajo '.$ordentrabajo->id_mask.' lista para autorizar');
                 $message->to($emails);
                 $this->msg = 'Orden de Trabajo '.$ordentrabajo->id_mask.' lista para autorizar: Correo enviado a '.implode(',', $emails).'.';

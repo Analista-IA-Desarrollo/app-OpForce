@@ -9,7 +9,7 @@ use Illuminate\Routing\Controller;
 /**
  * Indega dentro de OpForce: todas las pantallas del panel son nativas (Laravel + PostgreSQL)
  * y las atiende PanelControlador. La versión anterior (React + Firebase) se retiró;
- * su código quedó en respaldos-zafora/indega-firebase (ver docs/ORDEN-MAPA.md).
+ * su código quedó en respaldos-zafora/indega-firebase (ver el mapa del traslado en docs/ARQUITECTURA.md).
  */
 class IndegaControlador extends Controller
 {

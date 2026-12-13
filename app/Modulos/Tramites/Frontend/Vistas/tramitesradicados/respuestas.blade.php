@@ -2,11 +2,6 @@
 	@if ($loop->first)
 		<h5 class="text-left">
 			{{ $datos->first()->tramitefase->TRFA_ORDEN . ' - ' . $datos->first()->tramitefase->TRFA_NOMBRE }}
-			{{-- <small>
-				(Inicio: {{ datetime($panel['fechaInicioFase'], true) }} -
-				Cierre: {{ datetime($panel['fechaCierre'], true) }})
-				ANS: {{ datetime($panel['fechaAns'], true) . ' (' . format_number($panel['diffFecha'] * 100, 2) }}%)
-			</small> --}}
 		</h5>
     @endif
 

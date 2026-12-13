@@ -8,6 +8,18 @@ use Illuminate\Support\Facades\DB;
 
 class RptProductividadAuxiliaresControlador extends ReporteControlador
 {
+    /** Horas efectivas de los cargues del grupo: duración del cargue menos sus pausas (nunca negativa). */
+    private const HORAS_EFECTIVAS = 'COALESCE(SUM(CASE
+        WHEN "CC_CARGUES"."CARG_HORAFINCARGUE" IS NOT NULL
+         AND "CC_CARGUES"."CARG_HORAINICIOCARGUE" IS NOT NULL
+         AND "CC_CARGUES"."CARG_HORAFINCARGUE" >= "CC_CARGUES"."CARG_HORAINICIOCARGUE"
+        THEN GREATEST(
+            EXTRACT(EPOCH FROM ("CC_CARGUES"."CARG_HORAFINCARGUE" - "CC_CARGUES"."CARG_HORAINICIOCARGUE")) / 3600
+            - COALESCE((SELECT SUM("CC_PAUSAS_CARGUES"."CPAU_MINUTOS") FROM "CC_PAUSAS_CARGUES" WHERE "CC_PAUSAS_CARGUES"."CARG_ID" = "CC_CARGUES"."CARG_ID"), 0) / 60.0,
+            0)
+        ELSE 0
+    END), 0)';
+
     private function getQueryProductividad()
     {
         /*
@@ -108,49 +120,7 @@ class RptProductividadAuxiliaresControlador extends ReporteControlador
                   * Ahora cada CARG_ID entra una sola vez
                   * por auxiliar.
                   */
-                DB::raw('
-    ROUND(
-        COALESCE(
-            SUM(
-                CASE
-                    WHEN "CC_CARGUES"."CARG_HORAFINCARGUE" IS NOT NULL
-                         AND "CC_CARGUES"."CARG_HORAINICIOCARGUE" IS NOT NULL
-                         AND "CC_CARGUES"."CARG_HORAFINCARGUE"
-                             >= "CC_CARGUES"."CARG_HORAINICIOCARGUE"
-                    THEN
-                        GREATEST(
-                            (
-                                EXTRACT(
-                                    EPOCH FROM (
-                                        "CC_CARGUES"."CARG_HORAFINCARGUE"
-                                        - "CC_CARGUES"."CARG_HORAINICIOCARGUE"
-                                    )
-                                ) / 3600
-                            )
-                            -
-                            (
-                                COALESCE(
-                                    (
-                                        SELECT SUM(
-                                            "CC_PAUSAS_CARGUES"."CPAU_MINUTOS"
-                                        )
-                                        FROM "CC_PAUSAS_CARGUES"
-                                        WHERE "CC_PAUSAS_CARGUES"."CARG_ID" =
-                                              "CC_CARGUES"."CARG_ID"
-                                    ),
-                                    0
-                                ) / 60.0
-                            ),
-                            0
-                        )
-                    ELSE 0
-                END
-            ),
-            0
-        ),
-        2
-    ) AS HORAS_EFECTIVAS
-'),
+                DB::raw('ROUND('.self::HORAS_EFECTIVAS.', 2) AS HORAS_EFECTIVAS'),
                 /*
                   * Productividad:
                   *
@@ -158,97 +128,9 @@ class RptProductividadAuxiliaresControlador extends ReporteControlador
                   *
                   * Se redondea a 2 decimales.
                   */
-                DB::raw('
-                CASE
-                    WHEN
-                        COALESCE(
-                            SUM(
-                                CASE
-                                    WHEN "CC_CARGUES"."CARG_HORAFINCARGUE" IS NOT NULL
-                                         AND "CC_CARGUES"."CARG_HORAINICIOCARGUE" IS NOT NULL
-                                         AND "CC_CARGUES"."CARG_HORAFINCARGUE"
-                                             >= "CC_CARGUES"."CARG_HORAINICIOCARGUE"
-                                    THEN
-                                        GREATEST(
-                                            (
-                                                EXTRACT(
-                                                    EPOCH FROM (
-                                                        "CC_CARGUES"."CARG_HORAFINCARGUE"
-                                                        - "CC_CARGUES"."CARG_HORAINICIOCARGUE"
-                                                    )
-                                                ) / 3600
-                                            )
-                                            -
-                                            (
-                                                COALESCE(
-                                                    (
-                                                        SELECT SUM(
-                                                            "CC_PAUSAS_CARGUES"."CPAU_MINUTOS"
-                                                        )
-                                                        FROM "CC_PAUSAS_CARGUES"
-                                                        WHERE "CC_PAUSAS_CARGUES"."CARG_ID" =
-                                                              "CC_CARGUES"."CARG_ID"
-                                                    ),
-                                                    0
-                                                ) / 60.0
-                                            ),
-                                            0
-                                        )
-                                    ELSE 0
-                                END
-                            ),
-                            0
-                        ) > 0
-                    THEN
-                        ROUND(
-                            COALESCE(
-                                SUM("CC_CARGUES"."CARG_PESO_REAL_KG"),
-                                0
-                            )
-                            /
-                            COALESCE(
-                                SUM(
-                                    CASE
-                                        WHEN "CC_CARGUES"."CARG_HORAFINCARGUE" IS NOT NULL
-                                             AND "CC_CARGUES"."CARG_HORAINICIOCARGUE" IS NOT NULL
-                                             AND "CC_CARGUES"."CARG_HORAFINCARGUE"
-                                                 >= "CC_CARGUES"."CARG_HORAINICIOCARGUE"
-                                        THEN
-                                            GREATEST(
-                                                (
-                                                    EXTRACT(
-                                                        EPOCH FROM (
-                                                            "CC_CARGUES"."CARG_HORAFINCARGUE"
-                                                            - "CC_CARGUES"."CARG_HORAINICIOCARGUE"
-                                                        )
-                                                    ) / 3600
-                                                )
-                                                -
-                                                (
-                                                    COALESCE(
-                                                        (
-                                                            SELECT SUM(
-                                                                "CC_PAUSAS_CARGUES"."CPAU_MINUTOS"
-                                                            )
-                                                            FROM "CC_PAUSAS_CARGUES"
-                                                            WHERE "CC_PAUSAS_CARGUES"."CARG_ID" =
-                                                                  "CC_CARGUES"."CARG_ID"
-                                                        ),
-                                                        0
-                                                    ) / 60.0
-                                                ),
-                                                0
-                                            )
-                                        ELSE 0
-                                    END
-                                ),
-                                0
-                            ),
-                            2
-                        )
-                    ELSE 0
-                END AS KG_POR_HORA
-            '),
+                DB::raw('CASE WHEN '.self::HORAS_EFECTIVAS.' > 0
+                    THEN ROUND(COALESCE(SUM("CC_CARGUES"."CARG_PESO_REAL_KG"), 0) / '.self::HORAS_EFECTIVAS.', 2)
+                    ELSE 0 END AS KG_POR_HORA'),
             ])
             ->join(
                 'CC_CARGUES',

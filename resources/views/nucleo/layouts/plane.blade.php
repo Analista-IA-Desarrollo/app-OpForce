@@ -60,15 +60,6 @@
 		@yield('body')
 
 		<footer class="footer navbar-custom navbar-fixed-bottom">
-			{{-- <div id="btn-group-zoom" class="btn-group pull-left">
-				<button id="btn-zoom-down" class="btn btn-xs btn-link btn-zoom" href="#">
-					<i class="fas fa-magnifying-glass-minus"></i>
-				</button>
-				<small>{{isset($_COOKIE['sizeZoom']) ? (100+($_COOKIE['sizeZoom']*5)) : '100'}}%</small>
-				<button id="btn-zoom-up" class="btn btn-xs btn-link btn-zoom" href="#">
-					<i class="fas fa-magnifying-glass-plus"></i>
-				</button>
-			</div> --}}
 
 			<div class="text-right" style="color: #121212;padding-right:20px;">
 				<small>{{ config('areas.brand.name', 'OpForce') }}&copy; {{ config('app.version') }} powered by <a

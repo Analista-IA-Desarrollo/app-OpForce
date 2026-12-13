@@ -56,14 +56,7 @@ class ParametersControlador extends Controller
      */
     private function changeLogoEmp(\Illuminate\Http\UploadedFile $file)
     {
-        // $image_resize = Image::make($file->getRealPath())->widen(300);
-        // dd($image_resize);
-        // $path = \Storage::putFileAs('/', , 'logo-emp.png');
-        // $path = $file->storeAs('', 'logo-emp.png');
-
         $image_resize = Image::make($file)->widen(300)->encode('png');
-        // dd($image_resize->stream());
-        // $path = \Storage::putFileAs('', $image_resize->stream(), $filename);
 
         $path = public_path('assets/images');
         $filename = 'logo-emp.png';

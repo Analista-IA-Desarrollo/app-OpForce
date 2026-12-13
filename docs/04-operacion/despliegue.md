@@ -10,19 +10,74 @@
 | Node.js | 20 o superior (solo para compilar con Vite) |
 | Docker (opcional) | `docker compose`: servicios `web`, `queue`, `scheduler` y `db` |
 
-## Instalación nueva
+## Dos casos: base existente o base vacía
+
+| Caso | Qué se corre | Seeders |
+|---|---|---|
+| **Sobre la base de producción** (`siamotools` ya tiene datos) | Solo `php artisan migrate --force`. Lo hace `deploy/aws/desplegar.sh`. Orden completo en [entrega-aws.md](entrega-aws.md) | **No.** Duplicarían o pisarían datos reales |
+| **Base vacía** (ambiente nuevo, pruebas, capacitación) | Esquema, migraciones **y** seeders, como se explica abajo | **Sí**, todos, con un solo comando |
+
+## Instalación nueva (base vacía)
+
+Probado de punta a punta el 13-dic-2026 en una base PostgreSQL vacía: 231 migraciones, todos los seeders y
+las 518 pantallas responden igual que en la copia de producción.
+
+**1. Crear la base y el esquema.** Las migraciones no crean el esquema; sin él falla la primera:
+
+```sql
+CREATE DATABASE siamo;
+\c siamo
+CREATE SCHEMA siamotools;
+```
+
+**2. Código y variables**
 
 ```bash
 composer install --no-dev --optimize-autoloader
-cp .env.example .env            # y completar las variables (ver abajo)
-php artisan key:generate
-php artisan migrate --force
+cp .env.example .env            # DB_DATABASE, DB_SCHEMA=siamotools, DB_*, APP_URL, correo…
+php artisan key:generate        # solo en una instalación nueva; nunca sobre la base de producción
+```
+
+**3. Tablas y datos iniciales (un solo comando)**
+
+```bash
+php artisan migrate --force --seed
+```
+
+`--seed` corre `database/seeders/DatabaseSeeder.php` **después** de todas las migraciones. Ese archivo
+ya tiene los seeders en el orden correcto (unos dependen de otros), así que **no hay que correrlos uno por
+uno**. Si las tablas ya estaban creadas: `php artisan db:seed --force`.
+
+Orden que sigue `DatabaseSeeder`:
+
+| # | Grupo | Seeders | Qué deja |
+|---|---|---|---|
+| 1 | Seguridad y sistema | `UsersTableSeeder`, `PermissionsSystemTableSeeder`, `PermissionsAppTableSeeder`, `PermissionsSiamoTableSeeder`, `MenuTableSeeder`, `ParametrosGeneralesTableSeeder`, `SelectoresSeeder` | Roles, usuarios iniciales, permisos, menú, parámetros y listas de selección |
+| 2 | Reportes | `ReportesTableSeeder`, `ReportFluvialSeeder`, `ReportRendimientosSeeder`, `ReportOperativosSeeder` | Catálogo de reportes |
+| 3 | Catálogos generales | `PaisesTableSeeder`, `DepartamentosTableSeeder`, `CiudadesTableSeeder`, `PeriodosTableSeeder`, `ClientesTableSeeder`, `ProveedoresTableSeeder`, `TarifasClientesSeeder` | Países, departamentos, ciudades, periodos, clientes, proveedores, tarifas |
+| 4 | Solo fuera de producción | `EmpleadoresTableSeeder`, `GerenciasTableSeeder`, `GruposTableSeeder`, `TurnosTableSeeder`, `UsersTestTableSeeder` | Datos de ejemplo y usuarios de prueba |
+| 5 | Módulos | `AgroSeeder`, `PrefacturasSeeder`, `TiemposServicioTableSeeder`, `TiemposFluvialTableSeeder`, `TransporteSecundarioSeeder`, `ActivosFijosTableSeeder`, `ActivosFichasDatosAdicionalesTableSeeder`, `TramitesSeeder`, `VehiculosSeeder`, `TanqueosSeeder`, `IncidentesSeeder`, `PreoperacionalesSeeder` | Permisos, menú y catálogos de cada módulo |
+| 6 | Control de cargues | `CcProductosSeeder`, `CcPlantasSeeder`, `CcClientesSeeder`, `CcVehiculosSeeder`, `CcMuellesSeeder`, `CcCarguesSeeder`, `CcCarguesProductosSeeder`, `CcCarguesAuxiliaresSeeder`, `CcNovedadesSeeder`, `CcLotesSeeder`, `CcPerfilesTemperaturasSeeder`, `CcMuestrasTemperaturasSeeder`, `CcPausasCarguesSeeder`, `CcAsistenciasJornadasCarguesSeeder` | Permisos, plantas, clientes y catálogos de cargues |
+
+* Con `APP_ENV=production` los seeders **omiten los datos de ejemplo** (grupo 4 y los registros de prueba
+  de cada módulo) y dejan solo lo que la aplicación necesita para funcionar.
+* Los permisos y el menú de los módulos nuevos (Tesorería, Compras, TI, Indega, Control fluvial…) no están en
+  los seeders: los crean las mismas migraciones.
+* Los seeders que no están en `DatabaseSeeder` (por ejemplo `CcTercerosPlantasSeeder`, `Tramites*Seeder`,
+  `DotacionesTableSeeder`) son datos de ensayo o de una carga puntual: **no** se corren en una instalación.
+
+**4. Primer ingreso.** El usuario `admin` (rol `admin`) queda con la contraseña inicial que está en
+`database/seeders/UsersTableSeeder.php`. **Cámbiela apenas entre**, junto con el correo de ese usuario.
+
+**5. Front y cachés**
+
+```bash
 php artisan storage:link
-npm install && npm run build    # compila el front (public/build)
+npm install && npm run build    # compila el front (public/build); la imagen Docker ya lo hace
 php artisan optimize            # config, rutas y vistas en caché
 ```
 
-Con Docker, `scripts/windows/iniciar.bat` hace todo esto. El `Dockerfile` ya ejecuta `npm run build`.
+Con Docker, `scripts/windows/iniciar.bat` hace los pasos 2 y 5. El `Dockerfile` ya ejecuta `npm run build`.
 
 ## Actualizar a la versión reorganizada (octubre de 2026)
 

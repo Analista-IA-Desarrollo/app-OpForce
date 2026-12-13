@@ -44,10 +44,23 @@ return new class extends Migration
             $this->nomTabla,
             $this->commentTabla
         );
+
+        // Llave de las asistencias hacia la planta: se crea aquí porque CC_ASISTENCIAS_JORNADAS_CARGUES
+        // (2026_06_22) es anterior a esta tabla. En las bases que ya la tienen no hace nada.
+        if (Schema::hasTable('CC_ASISTENCIAS_JORNADAS_CARGUES')
+            && ! collect(Schema::getForeignKeys('CC_ASISTENCIAS_JORNADAS_CARGUES'))->contains('name', 'cc_asistencias_jornadas_cargues_plnt_id_foreign')) {
+            Schema::table('CC_ASISTENCIAS_JORNADAS_CARGUES', function (Blueprint $table) {
+                $table->foreign('PLNT_ID')->references('PLNT_ID')->on('CC_PLANTAS');
+            });
+        }
     }
 
     public function down(): void
     {
+        if (Schema::hasTable('CC_ASISTENCIAS_JORNADAS_CARGUES')
+            && collect(Schema::getForeignKeys('CC_ASISTENCIAS_JORNADAS_CARGUES'))->contains('name', 'cc_asistencias_jornadas_cargues_plnt_id_foreign')) {
+            Schema::table('CC_ASISTENCIAS_JORNADAS_CARGUES', fn (Blueprint $table) => $table->dropForeign('cc_asistencias_jornadas_cargues_plnt_id_foreign'));
+        }
         Schema::dropIfExists($this->nomTabla);
     }
 };

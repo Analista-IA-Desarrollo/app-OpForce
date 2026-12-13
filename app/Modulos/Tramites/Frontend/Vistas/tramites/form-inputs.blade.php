@@ -45,31 +45,6 @@
 		'options' => ['maxlength' => '300'],
 	])
 
-	{{-- 	@if (isset($tramite))
-	<div class="col-xs-12">
-		<div class="panel panel-default form-group">
-			<div class="panel-body">
-				<ul class="nav nav-tabs" role="tablist">
-					@foreach ($tramite->tramitesfases as $fase)
-					<li role="presentation" class="{{$loop->first ? 'active' : ''}}">
-						<a href="#fase_{{$fase->TRFA_ID}}" aria-controls="home" role="tab" data-toggle="tab">{{$fase->TRFA_NOMBRE}}</a>
-					</li>
-					@endforeach
-				</ul>
-
-				<div class="tab-content">
-					@foreach ($tramite->tramitesfases as $fase)
-					<div role="tabpanel" class="tab-pane {{$loop->first ? 'active' : ''}}" id="fase_{{$fase->TRFA_ID}}">
-						{{ Form::model($fase, ['route' => [$route.'.update', $fase->TRFA_ID ], 'method' => 'PUT', 'class' => 'form-horizontal' ]) }}
-							@include('tramites::tramitesfases.form-inputs')
-						{{ Form::close() }}
-					</div>
-					@endforeach
-				</div>
-			</div>
-		</div>
-	</div>
-	@endif --}}
 
 	<!-- Botones -->
 	@include('nucleo.ui.forms.buttons', ['url' => str_replace('.', '/', $route)])

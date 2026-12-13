@@ -5,9 +5,9 @@ namespace App\Modulos\Inventario\Backend\Trabajos;
 /** Avisa que una entrada de inventario está lista para confirmar o rechazar. */
 class SendEmailInventarioPorAutorizar extends NotificarEntradaInventario
 {
-    protected function vista(): string
+    protected function estado(): string
     {
-        return 'nucleo.correos.info_entradainventario_por_autorizar';
+        return 'por_autorizar';
     }
 
     protected function asunto(int|string $id): string

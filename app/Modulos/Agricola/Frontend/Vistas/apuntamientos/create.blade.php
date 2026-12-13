@@ -36,11 +36,6 @@
 				<td class="text-right">{{ numero($apunta->APUN_CANTIDAD, null) }}</td>
 				<td>{{ $apunta->APUN_FECHA }}</td>
 				<td>
-					{{--<a class="btn btn-xs btn-info"
-						href="{{ route($route . '.edit', $apunta->APUN_ID) }}" data-tooltip="tooltip"
-						title="Editar">
-						<i class="fas fa-edit fa-fw" aria-hidden="true"></i>
-					</a>--}}
 
 					<button type="button" 
 						name="delete"

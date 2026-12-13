@@ -4,12 +4,7 @@
 
 @section('section')
 {{ html()->modelForm($inventario, 'PUT', route($route . '.update', $inventario->getKey()))->class('form-horizontal')->open() }}
-	
-	@if(\Auth::user()->hasRole('salidas')) 
-    	@rinclude('form-inputs')
-    @else
-    	@rinclude('form-inputs')
-    @endif
+	@rinclude('form-inputs')
 
 {{ html()->form()->close() }}
 @endsection

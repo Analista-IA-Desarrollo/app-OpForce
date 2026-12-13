@@ -30,10 +30,10 @@
 	bottom: 20px;
 }
 
-#btn-menu-toogle, .btn-zoom{
+#btn-menu-toogle{
 	color: var(--color-text);
 }
-#btn-menu-toogle:hover, .btn-zoom:hover{
+#btn-menu-toogle:hover{
 	color: var(--color-text-hover);
 }
 #btn-menu-toogle{

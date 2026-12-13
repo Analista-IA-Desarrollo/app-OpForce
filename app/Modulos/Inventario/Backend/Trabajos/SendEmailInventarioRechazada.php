@@ -5,9 +5,9 @@ namespace App\Modulos\Inventario\Backend\Trabajos;
 /** Avisa que una entrada de inventario fue rechazada. */
 class SendEmailInventarioRechazada extends NotificarEntradaInventario
 {
-    protected function vista(): string
+    protected function estado(): string
     {
-        return 'nucleo.correos.info_entradainventario_rechazada';
+        return 'rechazada';
     }
 
     protected function asunto(int|string $id): string

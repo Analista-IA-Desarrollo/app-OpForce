@@ -54,7 +54,7 @@ class DownloadControlador extends Controller
             }, false)
             ->editColumn('DOWN_COUNT_ERRORS', function ($row) {
                 // Auditoría 2026-12: el tooltip es data-html, así que el log se escapa dos veces: cada línea como
-                // texto (las une <br>, como las arma BuildDocumentExcel) y el conjunto para el atributo title.
+                // texto (las une <br>) y el conjunto para el atributo title.
                 $log = implode('<br>', array_map('e', preg_split('/<br\s*\/?>/i', (string) $row->DOWN_LOG)));
 
                 return e($row->DOWN_COUNT_ERRORS).

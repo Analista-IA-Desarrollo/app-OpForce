@@ -45,10 +45,11 @@ class SendEmailOrdenTrabajoAprobed extends Job implements ShouldQueue
         $ordentrabajo = $this->ordentrabajo;
         $user = $this->user;
         $usersComprasAdmin = $this->usersComprasAdmin;
-        $view = 'nucleo.correos.info_ordentrabajo_aprobada';
+        $view = 'nucleo.correos.info_ordentrabajo';
+        $estado = 'aprobada';
 
         try {
-            Mail::send($view, compact('ordentrabajo'), function ($message) use ($ordentrabajo, $user, $usersComprasAdmin) {
+            Mail::send($view, compact('ordentrabajo', 'estado'), function ($message) use ($ordentrabajo, $user, $usersComprasAdmin) {
                 // Asunto
                 $ORTR_ID = str_pad($ordentrabajo->ORTR_ID, 6, '0', STR_PAD_LEFT);
                 $message->subject('Orden de Trabajo '.$ORTR_ID.' Confirmada');

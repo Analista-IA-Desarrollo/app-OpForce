@@ -68,6 +68,11 @@ trait MigrationTrait
                 }
             }
             foreach ($roles as $rol => $nombres) {
+                // En una instalación desde cero los roles base todavía no existen (los completa
+                // UsersTableSeeder): se crean aquí para que reciban sus permisos como en producción.
+                if (in_array($rol, ['owner', 'admin'], true) && ! DB::table('roles')->where('name', $rol)->exists()) {
+                    DB::table('roles')->insert(['name' => $rol, 'display_name' => $rol, 'guard_name' => 'web', 'ROLE_CREADOPOR' => 'SYSTEM', 'ROLE_FECHACREADO' => $ahora]);
+                }
                 $ids = $rol === '*' ? DB::table('roles')->pluck('id')->all() : array_filter([DB::table('roles')->where('name', $rol)->value('id')]);
                 foreach ($ids as $roleId) {
                     foreach ($nombres as $n) {

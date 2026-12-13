@@ -27,7 +27,6 @@ Reportes y exportaciones de todas las áreas.
 ## Contenido
 
 - **Controladores:** `ReportAdminController`, `ReporteController`, `RptAuditoriasController`, `RptDotacionesController`, `RptFluvialController`, `RptFrecuenciaRutasController`, `RptGeograficosController`, `RptNovedadesController`, `RptProductividadAuxiliaresController`, `RptRendimientosController`, `RptTiemposCarguesController`, `RptTiemposOperativosController`, `RptTiemposServiciosController`, `RptTramitesController`
-- **Trabajos en cola:** `BuildDocumentExcel`
 - **Permisos que usa:** `report-create,web`, `report-delete,web`, `report-edit,web`, `report-index,web`, `reportes`
 
 <!-- auto:fin -->

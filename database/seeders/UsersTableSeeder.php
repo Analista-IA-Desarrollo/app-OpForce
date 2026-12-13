@@ -25,13 +25,12 @@ class UsersTableSeeder extends Seeder
 
         // *********************************************************************
 
-        $this->rolOwner = Role::create([
-            'name' => 'owner',
+        // owner y admin pueden existir ya: los crean las migraciones de los módulos al darles permisos.
+        $this->rolOwner = Role::updateOrCreate(['name' => 'owner', 'guard_name' => 'web'], [
             'display_name' => 'Project Owner',
             'description' => 'User is the owner of a given project',
         ]);
-        $this->rolAdmin = Role::create([
-            'name' => 'admin',
+        $this->rolAdmin = Role::updateOrCreate(['name' => 'admin', 'guard_name' => 'web'], [
             'display_name' => 'Administrador',
             'description' => 'Administradores del sistema',
         ]);

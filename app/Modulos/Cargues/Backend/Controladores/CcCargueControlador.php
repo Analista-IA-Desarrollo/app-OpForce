@@ -35,6 +35,50 @@ use Yajra\DataTables\Facades\DataTables;
 
 class CcCargueControlador extends Controller
 {
+    /** Destinos de despacho que se ofrecen en el formulario del cargue. */
+    private const DESTINOS = [
+        'AGROKO' => 'AGROKO',
+        'AMAGA' => 'AMAGA',
+        'ARMENIA' => 'ARMENIA',
+        'BARBOSA' => 'BARBOSA',
+        'BARRANQUILLA' => 'BARRANQUILLA',
+        'BELLO' => 'BELLO',
+        'BOGOTÁ' => 'BOGOTÁ',
+        'BUCARAMANGA' => 'BUCARAMANGA',
+        'BUGA' => 'BUGA',
+        'CANDELARIA' => 'CANDELARIA',
+        'CARTAGENA' => 'CARTAGENA',
+        'CARTAGO' => 'CARTAGO',
+        'CIENAGA' => 'CIENAGA',
+        'COTA' => 'COTA',
+        'DISTRAVES' => 'DISTRAVES',
+        'ENVIGADO' => 'ENVIGADO',
+        'FACATATIVA' => 'FACATATIVA',
+        'FUNZA' => 'FUNZA',
+        'GIRARDOTA' => 'GIRARDOTA',
+        'GIRON' => 'GIRON',
+        'IBAGUE' => 'IBAGUE',
+        'ITAGUI' => 'ITAGUI',
+        'KARIOCO' => 'KARIOCO',
+        'LA UNION' => 'LA UNION',
+        'MADRID' => 'MADRID',
+        'MASCOTAS' => 'MASCOTAS',
+        'MASCOTAS (PALMIRA)' => 'MASCOTAS (PALMIRA)',
+        'MEDELLIN' => 'MEDELLIN',
+        'MELGAR' => 'MELGAR',
+        'MOSQUERA' => 'MOSQUERA',
+        'NEIVA' => 'NEIVA',
+        'PALMIRA' => 'PALMIRA',
+        'PASTO' => 'PASTO',
+        'PEREIRA' => 'PEREIRA',
+        'PROCAMPEON' => 'PROCAMPEON',
+        'PROCAMPEON (ROSALES)' => 'PROCAMPEON (ROSALES)',
+        'SANTA ROSA DE OSOS' => 'SANTA ROSA DE OSOS',
+        'SIBATE' => 'SIBATE',
+        'SPG - BUGA' => 'SPG - BUGA',
+        'VILLAVICENCIO' => 'VILLAVICENCIO',
+    ];
+
     protected $route = 'gestion-operativa.control-cargues.cargues';
 
     protected $vista = 'cargues::cargues';
@@ -377,49 +421,6 @@ class CcCargueControlador extends Controller
             ->orderBy('CLIENTE_NOMBRE')
             ->pluck('CLIENTE_NOMBRE', 'CLIENTE_ID')
             ->toArray();
-
-        $arrDestinos = [
-            'AGROKO' => 'AGROKO',
-            'AMAGA' => 'AMAGA',
-            'ARMENIA' => 'ARMENIA',
-            'BARBOSA' => 'BARBOSA',
-            'BARRANQUILLA' => 'BARRANQUILLA',
-            'BELLO' => 'BELLO',
-            'BOGOTÁ' => 'BOGOTÁ',
-            'BUCARAMANGA' => 'BUCARAMANGA',
-            'BUGA' => 'BUGA',
-            'CANDELARIA' => 'CANDELARIA',
-            'CARTAGENA' => 'CARTAGENA',
-            'CARTAGO' => 'CARTAGO',
-            'CIENAGA' => 'CIENAGA',
-            'COTA' => 'COTA',
-            'DISTRAVES' => 'DISTRAVES',
-            'ENVIGADO' => 'ENVIGADO',
-            'FACATATIVA' => 'FACATATIVA',
-            'FUNZA' => 'FUNZA',
-            'GIRARDOTA' => 'GIRARDOTA',
-            'GIRON' => 'GIRON',
-            'IBAGUE' => 'IBAGUE',
-            'ITAGUI' => 'ITAGUI',
-            'KARIOCO' => 'KARIOCO',
-            'LA UNION' => 'LA UNION',
-            'MADRID' => 'MADRID',
-            'MASCOTAS' => 'MASCOTAS',
-            'MASCOTAS (PALMIRA)' => 'MASCOTAS (PALMIRA)',
-            'MEDELLIN' => 'MEDELLIN',
-            'MELGAR' => 'MELGAR',
-            'MOSQUERA' => 'MOSQUERA',
-            'NEIVA' => 'NEIVA',
-            'PALMIRA' => 'PALMIRA',
-            'PASTO' => 'PASTO',
-            'PEREIRA' => 'PEREIRA',
-            'PROCAMPEON' => 'PROCAMPEON',
-            'PROCAMPEON (ROSALES)' => 'PROCAMPEON (ROSALES)',
-            'SANTA ROSA DE OSOS' => 'SANTA ROSA DE OSOS',
-            'SIBATE' => 'SIBATE',
-            'SPG - BUGA' => 'SPG - BUGA',
-            'VILLAVICENCIO' => 'VILLAVICENCIO',
-        ];
 
         // Plantas
         $arrPlantas = CcPlanta::pluck('PLNT_NOMBRE', 'PLNT_ID')->toArray();
@@ -783,48 +784,7 @@ class CcCargueControlador extends Controller
             ->pluck('CLIENTE_NOMBRE', 'CLIENTE_ID')
             ->toArray();
 
-        $arrDestinos = [
-            'AGROKO' => 'AGROKO',
-            'AMAGA' => 'AMAGA',
-            'ARMENIA' => 'ARMENIA',
-            'BARBOSA' => 'BARBOSA',
-            'BARRANQUILLA' => 'BARRANQUILLA',
-            'BELLO' => 'BELLO',
-            'BOGOTÁ' => 'BOGOTÁ',
-            'BUCARAMANGA' => 'BUCARAMANGA',
-            'BUGA' => 'BUGA',
-            'CANDELARIA' => 'CANDELARIA',
-            'CARTAGENA' => 'CARTAGENA',
-            'CARTAGO' => 'CARTAGO',
-            'CIENAGA' => 'CIENAGA',
-            'COTA' => 'COTA',
-            'DISTRAVES' => 'DISTRAVES',
-            'ENVIGADO' => 'ENVIGADO',
-            'FACATATIVA' => 'FACATATIVA',
-            'FUNZA' => 'FUNZA',
-            'GIRARDOTA' => 'GIRARDOTA',
-            'GIRON' => 'GIRON',
-            'IBAGUE' => 'IBAGUE',
-            'ITAGUI' => 'ITAGUI',
-            'KARIOCO' => 'KARIOCO',
-            'LA UNION' => 'LA UNION',
-            'MADRID' => 'MADRID',
-            'MASCOTAS' => 'MASCOTAS',
-            'MASCOTAS (PALMIRA)' => 'MASCOTAS (PALMIRA)',
-            'MEDELLIN' => 'MEDELLIN',
-            'MELGAR' => 'MELGAR',
-            'MOSQUERA' => 'MOSQUERA',
-            'NEIVA' => 'NEIVA',
-            'PALMIRA' => 'PALMIRA',
-            'PASTO' => 'PASTO',
-            'PEREIRA' => 'PEREIRA',
-            'PROCAMPEON' => 'PROCAMPEON',
-            'PROCAMPEON (ROSALES)' => 'PROCAMPEON (ROSALES)',
-            'SANTA ROSA DE OSOS' => 'SANTA ROSA DE OSOS',
-            'SIBATE' => 'SIBATE',
-            'SPG - BUGA' => 'SPG - BUGA',
-            'VILLAVICENCIO' => 'VILLAVICENCIO',
-        ];
+        $arrDestinos = self::DESTINOS;
 
         $arrProductos = CcProducto::query()
             ->where('PROD_ESTADO', 'ACTIVO')
@@ -841,50 +801,26 @@ class CcCargueControlador extends Controller
             ->pluck('PLNT_NOMBRE', 'PLNT_ID')
             ->toArray();
 
-        // Auxiliares activos agrupados por planta
-        $auxiliaresPorPlanta = CcTerceroPlanta::query()
+        // Auxiliares activos (una consulta): agrupados por planta y, por compatibilidad, el listado general
+        $auxiliares = CcTerceroPlanta::query()
             ->where('CTP_ESTADO', 'ACTIVO')
             ->when($plantaIdsPermitidos, function ($q, $ids) {
                 $q->whereIn('CC_TERCEROS_PLANTAS.PLNT_ID', $ids);
             })
-            ->join(
-                'TERCEROS',
-                'TERCEROS.TERC_ID',
-                '=',
-                'CC_TERCEROS_PLANTAS.TERC_ID'
-            )
+            ->join('TERCEROS', 'TERCEROS.TERC_ID', '=', 'CC_TERCEROS_PLANTAS.TERC_ID')
             ->orderBy('TERCEROS.TERC_NOMBRE')
             ->get([
                 'CC_TERCEROS_PLANTAS.PLNT_ID',
                 'CC_TERCEROS_PLANTAS.TERC_ID',
                 'TERCEROS.TERC_NOMBRE',
-            ])
+            ]);
+
+        $auxiliaresPorPlanta = $auxiliares
             ->groupBy('PLNT_ID')
-            ->map(function ($auxiliares) {
-                return $auxiliares
-                    ->pluck('TERC_NOMBRE', 'TERC_ID')
-                    ->toArray();
-            })
+            ->map(fn ($deLaPlanta) => $deLaPlanta->pluck('TERC_NOMBRE', 'TERC_ID')->toArray())
             ->toArray();
 
-        // Se conserva el listado general por compatibilidad
-        $arrAuxiliares = CcTerceroPlanta::query()
-            ->where('CTP_ESTADO', 'ACTIVO')
-            ->when($plantaIdsPermitidos, function ($q, $ids) {
-                $q->whereIn('CC_TERCEROS_PLANTAS.PLNT_ID', $ids);
-            })
-            ->join(
-                'TERCEROS',
-                'TERCEROS.TERC_ID',
-                '=',
-                'CC_TERCEROS_PLANTAS.TERC_ID'
-            )
-            ->orderBy('TERCEROS.TERC_NOMBRE')
-            ->pluck(
-                'TERCEROS.TERC_NOMBRE',
-                'CC_TERCEROS_PLANTAS.TERC_ID'
-            )
-            ->toArray();
+        $arrAuxiliares = $auxiliares->pluck('TERC_NOMBRE', 'TERC_ID')->toArray();
 
         return compact(
             'arrVehiculos',

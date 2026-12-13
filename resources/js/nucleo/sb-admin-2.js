@@ -1,7 +1,6 @@
 var sidebarMenu = $('#sidebar .nav-first-level');
 var sidebarMenuSubs = $('#sidebar .nav-second-level, #sidebar .nav-third-level');
 var btnMenuToogle = $('#btn-menu-toogle');
-// var btnZoom = $('.btn-zoom');
 
 $(function() {
 	// Configuración inicial del menú lateral
@@ -138,26 +137,6 @@ var handleSidebarToggler = function (btn) {
 };
 
 
-//getNavigator
-function getNavigator() {
-	var browserName = navigator.userAgent.toLowerCase();
-
-	if (browserName.indexOf('chrome') > -1) {
-		browserName = 'chrome';
-	} else if (browserName.indexOf('firefox') > -1) {
-		browserName = 'firefox';
-	} else if (browserName.indexOf('safari') > -1) {
-		browserName = 'safari';
-	} else if (browserName.indexOf('edge') > -1) {
-		browserName = 'edge';
-	} else if (browserName.indexOf('msie') > -1 || browserName.indexOf('trident') > -1) {
-		browserName = 'msie';
-	} else {
-		browserName = 'nd';
-	}
-	return browserName;
-}
-
 
 //Obtener estado del menú lateral. true=Cerrado, false=Abierto
 function isSidebarClosed() {
@@ -235,15 +214,6 @@ $(document).ready(function () {
 
 
 $(document).ready(function () {
-	// Zoom
-	// if(+getCookieValue('sizeZoom')!==null){
-	// 	zoom();
-	// }
-	// $('#btn-zoom-up, #btn-zoom-down').click(function () {
-	// 	var up = $(this).attr('id')==='btn-zoom-up' ? true : false;
-	// 	zoom(up);
-	// });
-
 	//Dark mode
 	// Evento para cambiar a modo nocturno cuando se presiona el botón
 	$('#darkModeToggle').change(function() {
@@ -254,61 +224,6 @@ $(document).ready(function () {
 
 
 });
-
-function zoom(up=null) {
-	var sizeZoom = +getCookieValue('sizeZoom') ?? 0;
-
-	if(up!==null){
-		sizeZoom = up ? ++sizeZoom : --sizeZoom;
-		if(sizeZoom===0){
-			deleteCookie('sizeZoom');
-		} else {
-			setCookieValue('sizeZoom', sizeZoom);
-		}
-	}
-
-	if(getNavigator()!=='nd'){
-		$('body, .sidebar .sidebar-nav .nav li i, h1, h2, h3, h4, h5, .btn, input, .form-control, .control-label, .navbar-brand').each(function(){
-			changeCss($(this), 'fontSize', sizeZoom);
-		})
-		
-		$('.navbar-brand img').each(function(){
-			changeCss($(this), 'width', sizeZoom);
-		})
-
-		// var navTop = $('nav.navbar-fixed-top');//.css('min-height', 'auto');
-		// changeCss(navTop, 'height', sizeZoom);
-
-		$('#btn-group-zoom>small').text(sizeZoom+'px');
-	} else {
-		var valZoom = (100+(sizeZoom*5))+'%';
-		// document.body.style.zoom = valZoom;
-		$('body').css({
-					'zoom': valZoom,
-					'-moz-transform': 'scale(' + valZoom + ')',
-					'-moz-transform-origin': '0 0'
-				});
-		$('#btn-group-zoom>small').text(valZoom);
-	}
-
-	if(sizeZoom===5){
-		$('#btn-zoom-up').prop('disabled',true);
-		return;
-	}
-	if(sizeZoom===-5){
-		$('#btn-zoom-down').prop('disabled',true);
-		return;
-	}
-	$('#btn-zoom-up, #btn-zoom-down').prop('disabled',false);
-};
-
-
-function changeCss(obj, attr, sizeZoom) {
-	var defaultSize = parseInt(obj.css(attr, '').css(attr));
-	var newSize = defaultSize + sizeZoom;
-	obj.css(attr, newSize + 'px');
-}
-
 
 //Retorna el valor de una llave en la cookie de sesión.
 function getCookieValue(name) {
@@ -328,7 +243,3 @@ function setCookieValue(name, value) {
 	document.cookie = name+'='+value+'; path=/';
 }
 
-// Elimina una llave de la cookie estableciendo la fecha de caducidad en el pasado.
-function deleteCookie(name) {
-	document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-}

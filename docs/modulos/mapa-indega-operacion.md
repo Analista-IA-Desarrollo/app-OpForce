@@ -188,7 +188,7 @@ Lo que esto significa para la operación INDEGA:
 | M5 | **Equipos:** `IDG_EQUIPOS.ACFI_ID` y `EQUS_OT` sin llave foránea; el checklist de montacargas de Trámites (`ChecklistMontacargasFinalizado`) no se liga a `IDG_EQUIPOS` | Llaves foráneas (o validación como en `VEHICULOS`) y ligar el checklist al equipo de la bodega |
 | M6 | **El Centro de indicadores no lee Indega** (`AreaMetricsServicio` cubre Transporte, Cargues y Logística) | Pasar por `ResumenServicio` los indicadores del WMS: exactitud de inventario, cumplimiento de citas, auditoría |
 | M7 | **Menú:** el área `indega` no tiene `prefixes` (la ayuda contextual no reconoce sus URL); «App de piso» apunta a `indega/campo/login` (redirección vieja); SANIMAX solo tiene el portal y su operación está en Control de cargues | Agregar `prefixes` (`clientes/indega`, `indega/piso`), apuntar a `indega/piso` y decidir dónde va Control de cargues |
-| M8 | **Dependencia de `Tercero` (Personal)** desde los 4 módulos, y de `Tercero`/`Empleador` hacia Logística | Subir `Tercero` al Núcleo, como dice [ORDEN-MAPA.md](../ORDEN-MAPA.md) |
+| M8 | **Dependencia de `Tercero` (Personal)** desde los 4 módulos, y de `Tercero`/`Empleador` hacia Logística | Subir `Tercero` al Núcleo, como dice el mapa del traslado ([ARQUITECTURA.md](../ARQUITECTURA.md)) |
 
 ### Baja: limpieza
 

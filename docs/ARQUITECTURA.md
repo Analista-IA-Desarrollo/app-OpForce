@@ -4,7 +4,7 @@ OpForce es **una sola aplicación Laravel** (un despliegue, una base de datos) d
 **módulos** con límites claros. Cada módulo vive completo en su carpeta: backend, API,
 frontend, rutas, base de datos, pruebas y documentación.
 
-> Mapa del traslado (archivo anterior → nuevo, duplicados, sin uso, pendientes): [ORDEN-MAPA.md](ORDEN-MAPA.md)
+> Mapa del traslado (archivo anterior → nuevo, duplicados, sin uso, pendientes): en el historial de git (`git show 21ad12cc:docs/ORDEN-MAPA.md`)
 > Plantilla para crear un módulo nuevo: [plantilla-modulo/](plantilla-modulo/)
 
 ## 1. Estructura de un módulo
@@ -80,7 +80,7 @@ Es el espacio de nombres de sus vistas: `view('indega::nativo.panel.carga')`, `@
 4. Si un módulo necesita reaccionar a otro, se hace por **eventos** (quien publica no conoce a quien escucha)
    o por un servicio del Núcleo.
 5. Las dependencias que hoy rompen la regla están en el `LEEME.md` de cada módulo («Depende de») y
-   en [ORDEN-MAPA.md](ORDEN-MAPA.md) como pendientes.
+   en el mapa del traslado como pendientes.
 
 ## 4. Nombres
 
@@ -97,7 +97,7 @@ Es el espacio de nombres de sus vistas: `view('indega::nativo.panel.carga')`, `@
 
 Las clases se renombraron al trasladarlas; los nombres anteriores siguen funcionando por alias (§7).
 **Los nombres de ruta y las URL no se cambiaron**: hay enlaces, apps de celular y JS que dependen de
-ellos (ver pendientes en ORDEN-MAPA.md).
+ellos (ver pendientes en el mapa del traslado).
 
 ## 5. Cómo se cargan los módulos
 
@@ -138,7 +138,7 @@ guardaron. No se borra una entrada mientras pueda haber datos con ese nombre.
 ## 9. Trasladar un módulo de la estructura anterior
 
 Todos los módulos ya están en esta estructura (traslado terminado en noviembre de 2026; cada paso está en
-su commit «orden: módulo X»). El mapa archivo anterior → nuevo quedó en [ORDEN-MAPA.md](ORDEN-MAPA.md); las
+su commit «orden: módulo X»). El mapa archivo anterior → nuevo quedó en el historial de git (`git show 21ad12cc:docs/ORDEN-MAPA.md`); las
 herramientas de un solo uso del traslado se retiraron y siguen en el historial de git.
 
 ## 10. Verificar un cambio

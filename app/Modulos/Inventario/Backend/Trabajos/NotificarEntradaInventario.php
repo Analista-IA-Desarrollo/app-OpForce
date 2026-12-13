@@ -31,8 +31,8 @@ abstract class NotificarEntradaInventario extends Job implements ShouldQueue
         $this->onQueue('emails');
     }
 
-    /** Plantilla del correo (resources/views/nucleo/correos). */
-    abstract protected function vista(): string;
+    /** Estado que muestra la plantilla nucleo.correos.info_entradainventario: por_autorizar | confirmada | rechazada. */
+    abstract protected function estado(): string;
 
     /** Asunto del correo. */
     abstract protected function asunto(int|string $id): string;
@@ -46,7 +46,7 @@ abstract class NotificarEntradaInventario extends Job implements ShouldQueue
         $emails = array_unique($this->emails ?? []);
 
         try {
-            Mail::send($this->vista(), compact('entradaInventario'), function ($message) use ($entradaInventario, $emails) {
+            Mail::send('nucleo.correos.info_entradainventario', ['entradaInventario' => $entradaInventario, 'estado' => $this->estado()], function ($message) use ($entradaInventario, $emails) {
                 $message->subject($this->asunto($entradaInventario->INVE_ID));
                 $message->to($emails);
                 $this->msg = $this->registro($entradaInventario->INVE_ID).': Correo enviado a '.implode(',', $emails).'.';
