@@ -44,7 +44,7 @@ En el momento del diagnóstico la base tenía 130 tablas y 144 llaves foráneas.
 |---|---|---|---|
 | Columnas de relación sin índice | 133 | Consultas y filtros lentos al crecer los datos | **Corregido** con la migración `nucleo/2026_10_28_200001_indices_y_llaves_de_relacion` |
 | Relaciones sin llave foránea, módulos nuevos (Compras, TIC, Infraestructura) | 12 | Datos inconsistentes | **Corregido** en la misma migración |
-| Relaciones sin llave foránea, tablas antiguas | 16 | Datos huérfanos | Propuesto (ver abajo) |
+| Relaciones sin llave foránea, tablas antiguas | 16 | Datos huérfanos | **Corregido** (ver «Normalización de diciembre de 2026») |
 | Relaciones `integer` ↔ `bigint` | 113 | Ninguno funcional; es inconsistencia de diseño | Unificar a `bigint` cuando se toque cada tabla |
 | Tablas sin llave primaria | 1 (`password_resets`, propia de Laravel) | Ninguno | No aplica |
 
@@ -55,23 +55,26 @@ La migración de corrección es segura por cuatro razones:
 * Crea las llaves como `NOT VALID`. Así protegen los registros nuevos sin revisar ni bloquear los existentes, y solo se validan si no hay huérfanos.
 * Si un registro padre se borra, la referencia queda en `NULL` (`ON DELETE SET NULL`).
 
-### Llaves foráneas pendientes en tablas antiguas
+## Normalización de diciembre de 2026 (antes de la entrega)
 
-| Tabla.columna | Apunta a | Huérfanos en pruebas |
-|---|---|---|
-| `ZONAS.CLIE_ID` | `CLIENTES` | 500 |
-| `CC_PERFILES_TEMPERATURAS.LOTE_ID` | `CC_LOTES` | 11 |
-| `SERVICIOS.UNNE_ID` | `UNIDADESNEGOCIOS` | 3 |
-| `RECURSOS.PROV_ID` | `PROVEEDORES` | 1 |
-| `INVENTARIOS.{BODE_ID, PROD_ID, PROV_ID, TADO_ID}` | `BODEGAS`, `PRODUCTOS`, `PROVEEDORES`, `TALLASDOTACIONES` | 0 |
-| `SALIDAS.{BODE_ID, PROD_ID, TADO_ID, TERC_ID}` | `BODEGAS`, `PRODUCTOS`, `TALLASDOTACIONES`, `TERCEROS` | 0 |
-| `BODEGAS.EMPL_ID`, `PRODUCTOS.PRCA_ID`, `APUNTAMIENTOS.PFLO_ID`, `CC_NOVEDADES.TERC_ID` | `EMPLEADORES`, `PRODUCTOS_CATEGORIAS`, `PREFACTURAS_LOTES`, `TERCEROS` | 0 |
+Se comparó una copia de producción (respaldo del 27-oct más todas las migraciones) con una base montada desde
+cero (`migrate --seed`). Tenían las mismas 234 tablas y los mismos índices; lo que faltaba se corrigió con dos
+migraciones de `database/migrations/nucleo/`:
 
-Para aplicarlas en producción:
+| Migración | Qué hace |
+|---|---|
+| `2026_12_13_000001_igualar_produccion_con_migraciones` | `CC_NOVEDADES.TERC_ID` pasa de `bigint` sin llave a `integer` con llave hacia `TERCEROS`; la traza de `CC_PLANTAS` queda obligatoria y sus únicos toman el nombre actual. En producción esas piezas existían antes de sus migraciones, que las habían saltado. |
+| `2026_12_13_000002_llaves_e_indices_faltantes` | 29 llaves foráneas que faltaban (Inventario, Salidas, Productos, Apuntamientos, Indega, TIC, Infraestructura, Control fluvial…) y 106 índices en columnas de relación. Mismo método seguro de la migración de octubre: `CONCURRENTLY`, llaves `NOT VALID` que se validan solo sin huérfanos (si los hay, avisa al migrar). |
 
-1. Correr `php artisan eco:bd-diagnostico` en producción para ver los huérfanos reales.
-2. Decidir con cada proceso qué hacer con los huérfanos: corregir la referencia o dejarla en `NULL`.
-3. Correr `php artisan eco:bd-diagnostico --crear-llaves`. Solo agrega las relaciones que ya no tienen huérfanos.
+Resultado, verificado en la copia de producción y en la base nueva:
+
+* Producción y una instalación desde cero quedan con **el mismo esquema** (columnas, índices y restricciones).
+* **0** relaciones sin llave foránea y **0** llaves foráneas sin índice; todas las llaves validadas.
+* Las 16 llaves «pendientes en tablas antiguas» del diagnóstico de octubre ya existen y están validadas
+  (`CC_PERFILES_TEMPERATURAS.LOTE_ID` desapareció con la reestructuración de perfiles).
+* Se dejan como están, a propósito: 138 llaves `bigint` → `integer` (cambiarlas reescribe tablas grandes y no
+  tiene efecto funcional), las 25 tablas en minúscula de Laravel y del paquete de permisos, y `password_resets`
+  sin llave primaria (propia de Laravel).
 
 ## Propuestas de normalización (para planear, no aplicadas)
 
