@@ -1,0 +1,126 @@
+body{
+  font-size: 12px;
+}
+
+#sidebar-area .nav>li>a.active, #sidebar-area .nav>li:hover>a,
+#sidebar ul li.nav-body-level>a.active ,
+#sidebar-area .nav>li.nav-header-level.active,
+#sidebar .nav.active {
+  font-weight: inherit;
+  letter-spacing: inherit;
+}
+
+#sidebar-area .nav>li>a.active, #sidebar-area .nav>li:hover>a,
+#sidebar ul li.nav-body-level>a.active ,
+#sidebar-area .nav>li.nav-header-level.active,
+#sidebar .nav.active {
+  font-weight: inherit;
+  letter-spacing: inherit;
+}
+.nav.navbar-top-links > li > a:hover{
+  -moz-transform: inherit;
+  -webkit-transform: inherit;
+  -o-transform: inherit;
+  transform: inherit;
+  font-weight: inherit;
+}
+.nav.navbar-top-links > li > a:hover:not(.active){
+  letter-spacing: inherit;
+}
+nav.navbar-custom {
+  min-height: 38px !important
+}
+.navbar-brand img{
+  height: 38px;
+}
+
+
+/*  Sidebar-closed   */
+@media(min-width:768px) {
+  .sidebar {
+    top: 38px !important;
+  }
+  body.sidebar-closed #wrapper .sidebar {
+    top: 38px !important;
+    width: 40px !important;
+  }
+  body.sidebar-closed #wrapper #sidebar .sidebar-search .search-icon a {
+    padding: 5px 10px !important;
+  }
+  .nav>li>a {
+    padding: 5px 10px !important;
+  }
+  body.sidebar-closed #wrapper #sidebar li.sidebar-search {
+    height: 32px !important;
+  }
+
+  body.sidebar-closed #wrapper #sidebar li:hover {
+    width: 262px !important;
+  }
+
+  #search-menu{
+    width: 220px;
+    height: 26px;
+    margin-top: 2px;
+    margin-bottom: 2px;
+    margin-left: 6px;
+  }
+  body.sidebar-closed #wrapper #sidebar li:hover .nav-header-level,
+  body.sidebar-closed #wrapper #sidebar li:hover .nav-body-level {
+    width: 220px !important;
+  }
+  body.sidebar-closed #wrapper #sidebar li:hover > ul.nav-second-level{
+    top: 29px !important;
+    left: 42px !important;
+    width: 220px !important;
+  }
+}
+
+h1{ font-size: 34px; }
+h2{ font-size: 28px; }
+h3{ font-size: 22px; }
+h4{ font-size: 16px; }
+
+.navbar-top-links li.dropdown>a {
+  padding: 10px 10px !important;
+  min-height: 38px !important;
+}
+.sidebar .sidebar-search .search-icon>a {
+  padding: 5px 10px !important;
+}
+.sidebar .sidebar-nav .nav li i {
+  font-size: 16px !important; 
+}
+
+
+/*  Login   */
+.square-right{
+  bottom: 16px !important;
+}
+.square-left .title h1{
+  font-size: 46px !important;
+}
+
+/* switch */
+.sw-container .switch {
+  width: 34px !important;
+  height: 14px !important;
+}
+.sw-container .slider:before {
+  height: 14px !important;
+  width: 14px !important;
+}
+
+.sw-container input:checked + .slider:before {
+  left: -7px;
+}
+
+.dropdown-menu .sw-darkmode > .switch > .fas {
+  top: 0px !important;
+}
+.dropdown-menu .sw-darkmode > .switch > .fa-sun {
+  left: 1px !important;
+}
+.form-login .sw-darkmode > .switch > .fa-moon {
+  right: 4px !important;
+}

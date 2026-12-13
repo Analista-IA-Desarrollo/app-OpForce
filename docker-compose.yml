@@ -1,0 +1,92 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: opforce-local
+    ports:
+      - "8443:443"
+    volumes: &app_volumes
+      - ./storage:/var/www/html/storage
+      - ./app:/var/www/html/app
+      - ./resources:/var/www/html/resources
+      - ./routes:/var/www/html/routes
+      - ./config:/var/www/html/config
+      # Migraciones y seeders: una migración nueva llega al contenedor sin reconstruir la imagen
+      - ./database:/var/www/html/database
+      # El .env se lee de la carpeta: cambiar de base o de correo solo requiere `docker compose up -d`
+      - ./.env:/var/www/html/.env:ro
+      # Límites de subida de PHP (Excel de Tesorería)
+      - ./docker/php-uploads.ini:/usr/local/etc/php/conf.d/zz-uploads.ini:ro
+      # Logos, firmas y fondos de cada empresa (se suben desde la app): fuera de la imagen
+      - ./public/assets/images/empleadores:/var/www/html/public/assets/images/empleadores
+    environment: &app_env
+      # Vacío: CSS/JS salen del mismo dominio por el que se abrió la página (PC, celular por túnel o red local)
+      ASSET_URL: ""
+      APACHE_RUN_USER: www-data
+      APACHE_RUN_GROUP: www-data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - laravel
+
+  # Procesa la cola de trabajos (correos, reportes en segundo plano)
+  queue:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: opforce-local
+    command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=300"]
+    volumes: *app_volumes
+    environment: *app_env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - laravel
+
+  # Ejecuta las tareas programadas (app/Console/Kernel.php)
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: opforce-local
+    command: ["php", "artisan", "schedule:work"]
+    volumes: *app_volumes
+    environment: *app_env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - laravel
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db-init:/docker-entrypoint-initdb.d
+    ports:
+      - "127.0.0.1:15432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - laravel
+
+volumes:
+  db-data:
+
+networks:
+  laravel:

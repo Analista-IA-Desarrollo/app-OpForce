@@ -1,0 +1,46 @@
+# OpForce · construcción y despliegue en AWS (rama «aws»).
+# 1. Cada push a «aws» construye la imagen de producción (docker/Dockerfile.aws) y la sube a Amazon ECR.
+# 2. «Desplegar» copia deploy/aws/ al servidor y ejecuta desplegar.sh por SSH.
+#    Es manual (un clic en Bitbucket) porque corre las migraciones sobre la base real.
+#    Para que sea automático, borra la línea «trigger: manual».
+#
+# Variables del repositorio (Repository settings → Repository variables; las claves como «Secured»):
+#   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY  usuario de IAM con permiso de subir a ECR
+#   AWS_REGION                                 p. ej. us-east-1
+#   ECR_REGISTRO                               <cuenta>.dkr.ecr.<region>.amazonaws.com
+#   ECR_REPOSITORIO                            opforce
+#   SERVIDOR, SERVIDOR_USUARIO                 IP o nombre del EC2 y su usuario (ec2-user)
+# Llave SSH: Repository settings → SSH keys (generar y poner la pública en ~/.ssh/authorized_keys del servidor).
+
+image: atlassian/default-image:4
+
+definitions:
+  services:
+    docker:
+      memory: 3072
+
+pipelines:
+  branches:
+    aws:
+      - step:
+          name: Construir y subir la imagen
+          services: [docker]
+          size: 2x
+          script:
+            - export DOCKER_BUILDKIT=1
+            - export IMAGEN="$ECR_REGISTRO/$ECR_REPOSITORIO"
+            - docker build -f docker/Dockerfile.aws -t "$IMAGEN:$BITBUCKET_COMMIT" -t "$IMAGEN:latest" .
+            - >
+              docker run --rm -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_REGION amazon/aws-cli
+              ecr get-login-password --region "$AWS_REGION"
+              | docker login --username AWS --password-stdin "$ECR_REGISTRO"
+            - docker push "$IMAGEN:$BITBUCKET_COMMIT"
+            - docker push "$IMAGEN:latest"
+      - step:
+          name: Desplegar en el servidor
+          deployment: production
+          trigger: manual
+          script:
+            - mkdir -p ~/.ssh && ssh-keyscan -H "$SERVIDOR" >> ~/.ssh/known_hosts
+            - scp deploy/aws/docker-compose.yml deploy/aws/desplegar.sh "$SERVIDOR_USUARIO@$SERVIDOR:/opt/opforce/"
+            - ssh "$SERVIDOR_USUARIO@$SERVIDOR" "chmod +x /opt/opforce/desplegar.sh && /opt/opforce/desplegar.sh $BITBUCKET_COMMIT"

@@ -1,0 +1,392 @@
+<?php
+
+namespace App\Modulos\Indicadores\Backend\Servicios\Metas;
+
+/**
+ * Catálogo de indicadores transversales del Cuadro de mando (docs/analitica/catalogo-indicadores.md).
+ *
+ * Cada indicador:
+ *   nombre, area (clave de config/areas.php: define quién lo ve y a dónde lleva), perspectiva (Cuadro de Mando
+ *   Integral), marco (de dónde salen la práctica y la meta), unidad, sentido (mayor | menor | rango | tendencia),
+ *   verde (meta), amarillo (margen de alerta), referencia (benchmark), formula, fuente, responsable (cargo, nunca una
+ *   persona), frecuencia, accionRojo, accionAmarillo y foto (true = se mide en el momento, sin periodo anterior).
+ *
+ * Los de bodega (wms_*) toman nombre, meta, referencia, responsable y acciones de Indega (ReglasDecision::CATALOGO)
+ * para que haya una sola fuente.
+ */
+class CatalogoKpi
+{
+    const PERSPECTIVAS = [
+        'cliente' => 'Cliente',
+        'procesos' => 'Procesos internos',
+        'financiera' => 'Financiera',
+        'aprendizaje' => 'Aprendizaje y activos',
+    ];
+
+    const PREGUNTA = [
+        'cliente' => '¿Le cumplimos al cliente, interno o externo?',
+        'procesos' => '¿Qué tan rápido y estable fluye el trabajo?',
+        'financiera' => '¿Cuánto cuesta y cuánto rinde?',
+        'aprendizaje' => '¿Cuidamos los equipos, la capacidad y la disciplina del dato?',
+    ];
+
+    const FRECUENCIAS = ['real' => 'Tiempo real', 'diaria' => 'Diaria', 'semanal' => 'Semanal', 'mensual' => 'Mensual'];
+
+    const CATALOGO = [
+        // ─────────────────────────────── Operación logística (SCOR) ───────────────────────────────
+        'log_cumplimiento' => [
+            'nombre' => 'Servicios de cargue y descargue en meta', 'area' => 'logistica', 'perspectiva' => 'cliente', 'marco' => 'SCOR · Confiabilidad',
+            'unidad' => '%', 'sentido' => 'mayor', 'verde' => 90, 'amarillo' => 75,
+            'referencia' => 'Acuerdo de servicio con el cliente (minutos por servicio, parámetro META_MINUTOS_FEMSA)',
+            'formula' => 'Servicios con minutos ≤ meta / servicios con minutos', 'fuente' => 'TIEMPOSSERVICIOS',
+            'responsable' => 'Coordinador logístico', 'frecuencia' => 'real',
+            'accionRojo' => 'Revisar hoy el turno y el origen más lentos y reforzar la cuadrilla del andén.',
+            'accionAmarillo' => 'Revisar en el comité de la semana las causas de los servicios fuera de meta.',
+        ],
+        'log_tiempo' => [
+            'nombre' => 'Minutos por servicio de cargue o descargue', 'area' => 'logistica', 'perspectiva' => 'procesos', 'marco' => 'SCOR · Respuesta',
+            'unidad' => 'min', 'sentido' => 'menor', 'verde' => 72, 'amarillo' => 90,
+            'referencia' => 'Meta de minutos del cliente (META_MINUTOS_FEMSA); alerta = meta + 25 %',
+            'formula' => 'Promedio de minutos por servicio', 'fuente' => 'TIEMPOSSERVICIOS',
+            'responsable' => 'Coordinador logístico', 'frecuencia' => 'real',
+            'accionRojo' => 'Medir los pasos del servicio (llegada, inicio, fin) y quitar la espera más larga.',
+            'accionAmarillo' => 'Comparar turnos y orígenes y copiar lo que hace el más rápido.',
+        ],
+        'car_precision' => [
+            'nombre' => 'Precisión de bultos cargados', 'area' => 'cargues', 'perspectiva' => 'cliente', 'marco' => 'SCOR · Confiabilidad (pedido completo)',
+            'unidad' => '%', 'sentido' => 'mayor', 'verde' => 99, 'amarillo' => 98,
+            'referencia' => 'SCOR «pedido perfecto»: pedido completo ≥ 99 %',
+            'formula' => 'Bultos reales / bultos pactados (tope 100 %)', 'fuente' => 'CC_CARGUES',
+            'responsable' => 'Jefe de cargues', 'frecuencia' => 'real',
+            'accionRojo' => 'Revisar hoy los cargues con faltantes y su causa (producto, conteo o pactado mal).',
+            'accionAmarillo' => 'Cruzar los faltantes por planta y cliente en el comité de la semana.',
+        ],
+        'car_tiempo' => [
+            'nombre' => 'Minutos por cargue', 'area' => 'cargues', 'perspectiva' => 'procesos', 'marco' => 'SCOR · Respuesta',
+            'unidad' => 'min', 'sentido' => 'menor', 'verde' => 45, 'amarillo' => 60,
+            'referencia' => 'Referencia interna: un camión por muelle cada 45 min',
+            'formula' => 'Promedio de (fin - inicio del cargue); no cuenta los de más de 12 h (cierre tardío)', 'fuente' => 'CC_CARGUES',
+            'responsable' => 'Jefe de cargues', 'frecuencia' => 'real',
+            'accionRojo' => 'Revisar hoy los muelles más lentos y la cuadrilla asignada.',
+            'accionAmarillo' => 'Revisar en la semana las pausas y la secuencia de cargue.',
+        ],
+        'car_pausa' => [
+            'nombre' => 'Tiempo de cargue en pausa', 'area' => 'cargues', 'perspectiva' => 'procesos', 'marco' => 'Lean · Desperdicio de espera',
+            'unidad' => '%', 'sentido' => 'menor', 'verde' => 10, 'amarillo' => 20,
+            'referencia' => 'Lean: la espera es desperdicio; referencia interna ≤ 10 % del tiempo',
+            'formula' => 'Minutos en pausa / minutos de cargue', 'fuente' => 'CC_PAUSAS_CARGUES, CC_CARGUES',
+            'responsable' => 'Jefe de cargues', 'frecuencia' => 'diaria',
+            'accionRojo' => 'Atacar hoy la primera causa de pausa (la de más minutos).',
+            'accionAmarillo' => 'Hacer un Pareto de causas de pausa en el comité de la semana.',
+        ],
+        'tra_incidentes' => [
+            'nombre' => 'Incidentes por cada 100 rutas', 'area' => 'transporte', 'perspectiva' => 'cliente', 'marco' => 'SCOR · Confiabilidad',
+            'unidad' => '', 'sentido' => 'menor', 'verde' => 1, 'amarillo' => 2,
+            'referencia' => 'Referencia interna de seguridad vial; la meta de fondo es cero incidentes graves',
+            'formula' => 'Incidentes / rutas despachadas × 100', 'fuente' => 'INCIDENTES, TRANSPORTES_SECUNDARIOS',
+            'responsable' => 'Jefe de transporte', 'frecuencia' => 'semanal',
+            'accionRojo' => 'Revisar hoy los incidentes con el conductor y el vehículo; frenar la ruta si se repite.',
+            'accionAmarillo' => 'Revisar los tipos de incidente en el comité de seguridad de la semana.',
+        ],
+        'tra_cierre' => [
+            'nombre' => 'Rutas cerradas con hora de fin', 'area' => 'transporte', 'perspectiva' => 'aprendizaje', 'marco' => 'Calidad del dato',
+            'unidad' => '%', 'sentido' => 'mayor', 'verde' => 98, 'amarillo' => 90,
+            'referencia' => 'Sin el cierre no se puede medir el tiempo de ruta ni el cumplimiento',
+            'formula' => 'Rutas iniciadas con hora de fin / rutas iniciadas (sin contar hoy)', 'fuente' => 'TRANSPORTES_SECUNDARIOS',
+            'responsable' => 'Despachador de rutas', 'frecuencia' => 'diaria',
+            'accionRojo' => 'Cerrar hoy las rutas abiertas de días anteriores y recordar el cierre al conductor.',
+            'accionAmarillo' => 'Revisar en la semana quién deja las rutas sin cerrar.',
+        ],
+        'tra_galones' => [
+            'nombre' => 'Galones por ruta', 'area' => 'transporte', 'perspectiva' => 'financiera', 'marco' => 'Costo de servir',
+            'unidad' => 'gal', 'sentido' => 'tendencia', 'mejor' => 'menor', 'verde' => null, 'amarillo' => null,
+            'referencia' => 'Sin meta: se mira la tendencia (depende de la mezcla de rutas)',
+            'formula' => 'Galones tanqueados / rutas despachadas', 'fuente' => 'TANQUEOS, TRANSPORTES_SECUNDARIOS',
+            'responsable' => 'Jefe de transporte', 'frecuencia' => 'semanal',
+            'accionRojo' => '', 'accionAmarillo' => 'Revisar los vehículos con más consumo por ruta.',
+        ],
+
+        // ─────────────────────────────── Bodega (WMS Indega · SCOR / WERC) ───────────────────────────────
+        'wms_exactitudPicking' => ['wms' => 'exactitudPicking', 'area' => 'indega', 'perspectiva' => 'cliente', 'frecuencia' => 'real',
+            'formula' => 'Marbetes auditados sin error / auditados', 'fuente' => 'IDG_AUDITORIAS'],
+        'wms_errorDespacho' => ['wms' => 'errorDespacho', 'area' => 'indega', 'perspectiva' => 'cliente', 'frecuencia' => 'diaria',
+            'formula' => 'Unidades devueltas por error de despacho / unidades armadas', 'fuente' => 'IDG_DEVOLUCIONES y Motor de Indega'],
+        'wms_cumplimientoCitas' => ['wms' => 'cumplimientoCitas', 'area' => 'indega', 'perspectiva' => 'cliente', 'frecuencia' => 'real',
+            'formula' => 'Llegadas dentro de la tolerancia / citas con hora', 'fuente' => 'IDG_CITAS'],
+        'wms_exactitudInventario' => ['wms' => 'exactitudInventario', 'area' => 'indega', 'perspectiva' => 'procesos', 'frecuencia' => 'diaria',
+            'formula' => 'Conteos cíclicos cerrados que cuadraron / conteos cerrados', 'fuente' => 'IDG_CONTEOS'],
+        'wms_dockToStock' => ['wms' => 'dockToStock', 'area' => 'indega', 'perspectiva' => 'procesos', 'frecuencia' => 'real',
+            'formula' => 'Horas desde que se crea «Ubicar lo recibido» hasta que se cumple', 'fuente' => 'IDG_TAREAS_PISO'],
+        'wms_reabastoHoras' => ['wms' => 'reabastoHoras', 'area' => 'indega', 'perspectiva' => 'procesos', 'frecuencia' => 'real',
+            'formula' => 'Horas desde que se crea la tarea de reabasto hasta que se cumple', 'fuente' => 'IDG_REABASTO_TAREAS'],
+        'wms_tareasVencidas' => ['wms' => 'tareasVencidas', 'area' => 'indega', 'perspectiva' => 'procesos', 'frecuencia' => 'real', 'foto' => true,
+            'formula' => 'Tareas de piso y de reabasto pendientes hace más de 24 h (foto)', 'fuente' => 'IDG_TAREAS_PISO, IDG_REABASTO_TAREAS'],
+        'wms_coberturaEscaneo' => ['wms' => 'coberturaEscaneo', 'area' => 'indega', 'perspectiva' => 'aprendizaje', 'frecuencia' => 'diaria',
+            'formula' => 'Líneas terminadas con escaneo / líneas terminadas', 'fuente' => 'IDG_MARBETES_PRODUCTOS'],
+        'wms_ocupacion' => ['wms' => 'ocupacion', 'area' => 'indega', 'perspectiva' => 'aprendizaje', 'frecuencia' => 'diaria', 'foto' => true,
+            'formula' => 'Ubicaciones de picking, reserva y piso con stock / activas (foto)', 'fuente' => 'IDG_UBICACIONES, IDG_STOCK'],
+        'wms_costoPorUnidad' => ['wms' => 'costoPorUnidad', 'area' => 'indega', 'perspectiva' => 'financiera', 'frecuencia' => 'semanal',
+            'formula' => 'Costo de mano de obra del armado / unidades armadas', 'fuente' => 'Motor de Indega'],
+
+        // ─────────────────────────────── Compras (APQC · Lean) ───────────────────────────────
+        'cmp_gestion' => [
+            'nombre' => 'Días de la solicitud a la orden de compra', 'area' => 'compras', 'perspectiva' => 'procesos', 'marco' => 'APQC · Ciclo de compra',
+            'unidad' => 'días', 'sentido' => 'menor', 'verde' => 2, 'amarillo' => 3,
+            'referencia' => 'APQC: los mejores convierten la requisición en orden en 2 días o menos',
+            'formula' => 'Promedio de (fecha de la orden - fecha de la solicitud) por ítem', 'fuente' => 'CMP_SOLICITUDES, CMP_ORDENES',
+            'responsable' => 'Jefe de compras', 'frecuencia' => 'diaria',
+            'accionRojo' => 'Atender hoy las solicitudes sin orden más viejas y revisar la carga de cada comprador.',
+            'accionAmarillo' => 'Revisar en la semana qué productos frenan (sin precio, sin proveedor).',
+        ],
+        'cmp_pedir' => [
+            'nombre' => 'Días de la orden al pedido al proveedor', 'area' => 'compras', 'perspectiva' => 'procesos', 'marco' => 'Lean · Tiempo de flujo',
+            'unidad' => 'días', 'sentido' => 'menor', 'verde' => 1, 'amarillo' => 2,
+            'referencia' => 'Referencia interna: la orden aprobada se pide el mismo día o el siguiente',
+            'formula' => 'Promedio de (fecha del pedido - fecha de la orden)', 'fuente' => 'CMP_ORDENES',
+            'responsable' => 'Comprador', 'frecuencia' => 'diaria',
+            'accionRojo' => 'Pedir hoy las órdenes aprobadas que siguen sin pedir.',
+            'accionAmarillo' => 'Revisar en la semana por qué se demoran los pedidos.',
+        ],
+        'cmp_entrega' => [
+            'nombre' => 'Días de entrega del proveedor', 'area' => 'compras', 'perspectiva' => 'procesos', 'marco' => 'SCOR · Respuesta (abastecer)',
+            'unidad' => 'días', 'sentido' => 'menor', 'verde' => 5, 'amarillo' => 7,
+            'referencia' => 'Meta de Compras (ComprasMetricasServicio): entrega en 5 días o menos',
+            'formula' => 'Promedio de (llegada - pedido) de los ítems entregados', 'fuente' => 'CMP_ORDENES (ítems)',
+            'responsable' => 'Jefe de compras', 'frecuencia' => 'semanal',
+            'accionRojo' => 'Llamar hoy a los proveedores con pedidos atrasados y buscar uno alterno.',
+            'accionAmarillo' => 'Revisar en la semana el tiempo de entrega por proveedor.',
+        ],
+        'cmp_ciclo' => [
+            'nombre' => 'Días del ciclo completo de la solicitud', 'area' => 'compras', 'perspectiva' => 'cliente', 'marco' => 'SCOR · Ciclo del pedido',
+            'unidad' => 'días', 'sentido' => 'menor', 'verde' => 7, 'amarillo' => 10,
+            'referencia' => 'Meta de Compras: ciclo de 7 días o menos',
+            'formula' => 'Promedio de (cierre - creación) de las solicitudes cerradas', 'fuente' => 'CMP_SOLICITUDES',
+            'responsable' => 'Jefe de compras', 'frecuencia' => 'semanal',
+            'accionRojo' => 'Revisar hoy las solicitudes abiertas más viejas con quien pidió.',
+            'accionAmarillo' => 'Revisar en la semana en qué paso se pierde más tiempo (gestión, pedido o entrega).',
+        ],
+        'cmp_cumplimiento' => [
+            'nombre' => 'Solicitudes entregadas en la fecha pedida', 'area' => 'compras', 'perspectiva' => 'cliente', 'marco' => 'SCOR · Confiabilidad (a tiempo)',
+            'unidad' => '%', 'sentido' => 'mayor', 'verde' => 90, 'amarillo' => 75,
+            'referencia' => 'Entrega a tiempo de abastecimiento: ≥ 90 % (práctica de la industria)',
+            'formula' => 'Solicitudes cerradas a tiempo / cerradas con fecha requerida', 'fuente' => 'CMP_SOLICITUDES',
+            'responsable' => 'Jefe de compras', 'frecuencia' => 'semanal',
+            'accionRojo' => 'Revisar hoy las solicitudes vencidas y avisar a quien pidió la nueva fecha.',
+            'accionAmarillo' => 'Pedir a las áreas fechas requeridas realistas y revisar el tiempo de entrega.',
+        ],
+        'cmp_eficiencia' => [
+            'nombre' => 'Compras al mejor precio', 'area' => 'compras', 'perspectiva' => 'financiera', 'marco' => 'APQC · Costo de compra',
+            'unidad' => '%', 'sentido' => 'mayor', 'verde' => 85, 'amarillo' => 70,
+            'referencia' => 'Meta de Compras: ≥ 85 % de las líneas comparables al mejor precio',
+            'formula' => 'Líneas compradas al mejor precio / líneas con 2 o más precios de proveedor', 'fuente' => 'CMP_ORDENES, CMP_PRECIOS',
+            'responsable' => 'Jefe de compras', 'frecuencia' => 'mensual',
+            'accionRojo' => 'Revisar los mayores sobrecostos del periodo y justificar cada uno.',
+            'accionAmarillo' => 'Actualizar la lista de precios de los productos más comprados.',
+        ],
+        'cmp_desviacion' => [
+            'nombre' => 'Diferencia entre factura y orden', 'area' => 'compras', 'perspectiva' => 'financiera', 'marco' => 'Control de pago (cruce orden-recibo-factura)',
+            'unidad' => '%', 'sentido' => 'menor', 'verde' => 2, 'amarillo' => 5,
+            'referencia' => 'Meta de Compras: ≤ 2 % entre lo facturado y lo pedido',
+            'formula' => '|facturado - esperado| / esperado', 'fuente' => 'CMP_ORDENES (ítems con factura)',
+            'responsable' => 'Jefe de compras', 'frecuencia' => 'mensual',
+            'accionRojo' => 'Revisar con contabilidad las facturas descuadradas antes de pagar.',
+            'accionAmarillo' => 'Revisar con los proveedores las diferencias más repetidas.',
+        ],
+        'cmp_concentracion' => [
+            'nombre' => 'Gasto en el proveedor principal', 'area' => 'compras', 'perspectiva' => 'financiera', 'marco' => 'Riesgo de proveedores',
+            'unidad' => '%', 'sentido' => 'menor', 'verde' => 50, 'amarillo' => 65,
+            'referencia' => 'Meta de Compras: ningún proveedor con más del 50 % del gasto',
+            'formula' => 'Gasto con el proveedor más grande / gasto total', 'fuente' => 'CMP_ORDENES',
+            'responsable' => 'Jefe de compras', 'frecuencia' => 'mensual',
+            'accionRojo' => 'Cotizar con otros proveedores las categorías del proveedor principal.',
+            'accionAmarillo' => 'Vigilar en el comité del mes la dependencia del proveedor principal.',
+        ],
+        'cmp_atrasados' => [
+            'nombre' => 'Pedidos con más de 5 días sin llegar', 'area' => 'compras', 'perspectiva' => 'cliente', 'marco' => 'Lean · Gestión visual',
+            'unidad' => 'pedidos', 'sentido' => 'menor', 'verde' => 0, 'amarillo' => 3, 'foto' => true,
+            'referencia' => 'Práctica: ningún pedido atrasado sin seguimiento',
+            'formula' => 'Ítems pedidos hace más de 5 días y no recibidos (foto)', 'fuente' => 'CMP_ORDENES (ítems)',
+            'responsable' => 'Comprador', 'frecuencia' => 'real',
+            'accionRojo' => 'Llamar hoy a cada proveedor con pedido atrasado.',
+            'accionAmarillo' => 'Hacer seguimiento a los pedidos atrasados en la semana.',
+        ],
+
+        // ─────────────────────────────── Mesa de servicios TI (ITIL) ───────────────────────────────
+        'mesa_sla' => [
+            'nombre' => 'Casos resueltos a tiempo (SLA)', 'area' => 'mesa', 'perspectiva' => 'cliente', 'marco' => 'ITIL · Niveles de servicio',
+            'unidad' => '%', 'sentido' => 'mayor', 'verde' => 90, 'amarillo' => 80,
+            'referencia' => 'HDI / MetricNet: una mesa en el promedio cumple ≥ 90 % del SLA',
+            'formula' => 'Resueltos antes de su vencimiento / resueltos', 'fuente' => 'TIC_SOLICITUDES',
+            'responsable' => 'Líder de la mesa de servicios', 'frecuencia' => 'real',
+            'accionRojo' => 'Repartir hoy los casos vencidos y pausar el trabajo que no sea urgente.',
+            'accionAmarillo' => 'Revisar en la semana las líneas con más casos fuera de tiempo.',
+        ],
+        'mesa_respuesta' => [
+            'nombre' => 'Primera respuesta a tiempo', 'area' => 'mesa', 'perspectiva' => 'cliente', 'marco' => 'ITIL · Gestión de incidentes',
+            'unidad' => '%', 'sentido' => 'mayor', 'verde' => 95, 'amarillo' => 85,
+            'referencia' => 'ITIL / HDI: el usuario sabe pronto que lo atienden',
+            'formula' => 'Casos con primera respuesta antes de su vencimiento / casos con vencimiento de respuesta', 'fuente' => 'TIC_SOLICITUDES',
+            'responsable' => 'Líder de la mesa de servicios', 'frecuencia' => 'real',
+            'accionRojo' => 'Asignar hoy los casos nuevos sin responsable y revisar la asignación automática.',
+            'accionAmarillo' => 'Revisar en la semana los turnos de la mesa contra la hora de llegada de los casos.',
+        ],
+        'mesa_horas' => [
+            'nombre' => 'Horas para resolver un caso', 'area' => 'mesa', 'perspectiva' => 'procesos', 'marco' => 'ITIL · Tiempo medio de solución',
+            'unidad' => 'h', 'sentido' => 'menor', 'verde' => 8, 'amarillo' => 16,
+            'referencia' => 'Referencia interna: resolver dentro de la jornada (8 h)',
+            'formula' => 'Promedio de (resolución - creación)', 'fuente' => 'TIC_SOLICITUDES',
+            'responsable' => 'Líder de la mesa de servicios', 'frecuencia' => 'diaria',
+            'accionRojo' => 'Revisar hoy los casos más largos y escalar los que esperan a un tercero.',
+            'accionAmarillo' => 'Escribir en la biblioteca la guía de los casos que más se repiten.',
+        ],
+        'mesa_reapertura' => [
+            'nombre' => 'Casos reabiertos', 'area' => 'mesa', 'perspectiva' => 'procesos', 'marco' => 'ITIL · Calidad de la solución',
+            'unidad' => '%', 'sentido' => 'menor', 'verde' => 5, 'amarillo' => 10,
+            'referencia' => 'HDI: reapertura de 5 % o menos',
+            'formula' => 'Casos resueltos en el periodo que se reabrieron alguna vez / resueltos', 'fuente' => 'TIC_SOLICITUDES',
+            'responsable' => 'Líder de la mesa de servicios', 'frecuencia' => 'semanal',
+            'accionRojo' => 'Revisar hoy los casos reabiertos con el técnico que los resolvió.',
+            'accionAmarillo' => 'Pedir la confirmación del usuario antes de marcar como resuelto.',
+        ],
+        'mesa_satisf' => [
+            'nombre' => 'Satisfacción del usuario', 'area' => 'mesa', 'perspectiva' => 'cliente', 'marco' => 'ITIL · Experiencia del usuario',
+            'unidad' => '/5', 'sentido' => 'mayor', 'verde' => 4.5, 'amarillo' => 4,
+            'referencia' => 'HDI / MetricNet: el promedio ronda 4,3 de 5; los mejores ≥ 4,5',
+            'formula' => 'Promedio de la calificación (1 a 5) de los casos resueltos', 'fuente' => 'TIC_SOLICITUDES',
+            'responsable' => 'Líder de la mesa de servicios', 'frecuencia' => 'semanal',
+            'accionRojo' => 'Llamar a los usuarios que calificaron 1 o 2 y registrar la causa.',
+            'accionAmarillo' => 'Revisar en la semana los comentarios de las calificaciones.',
+        ],
+        'mesa_autocierre' => [
+            'nombre' => 'Casos cerrados sin confirmación del usuario', 'area' => 'mesa', 'perspectiva' => 'cliente', 'marco' => 'ITIL · Cierre del incidente',
+            'unidad' => '%', 'sentido' => 'menor', 'verde' => 20, 'amarillo' => 40,
+            'referencia' => 'Referencia interna: un cierre automático alto indica que el usuario no confirma la solución',
+            'formula' => 'Casos cerrados por el cierre automático / casos cerrados', 'fuente' => 'TIC_SOLICITUDES_NOTAS (evento cierre-auto)',
+            'responsable' => 'Líder de la mesa de servicios', 'frecuencia' => 'semanal',
+            'accionRojo' => 'Llamar a una muestra de usuarios con cierre automático para confirmar la solución.',
+            'accionAmarillo' => 'Recordar la confirmación en el correo de «resuelto».',
+        ],
+        'mesa_costo' => [
+            'nombre' => 'Costo por caso resuelto', 'area' => 'mesa', 'perspectiva' => 'financiera', 'marco' => 'ITIL · Costo del servicio',
+            'unidad' => '$', 'sentido' => 'tendencia', 'mejor' => 'menor', 'verde' => null, 'amarillo' => null,
+            'referencia' => 'Sin meta: MetricNet compara el costo por caso con la satisfacción; se mira la tendencia',
+            'formula' => 'Costo de los casos resueltos (horas × costo hora) / resueltos con costo', 'fuente' => 'TIC_SOLICITUDES (TISO_COSTO)',
+            'responsable' => 'Líder de TI', 'frecuencia' => 'mensual',
+            'accionRojo' => '', 'accionAmarillo' => 'Revisar las líneas de soporte con el costo por caso más alto.',
+        ],
+        'mesa_vencidos' => [
+            'nombre' => 'Casos abiertos fuera de tiempo', 'area' => 'mesa', 'perspectiva' => 'procesos', 'marco' => 'Lean · Gestión visual',
+            'unidad' => 'casos', 'sentido' => 'menor', 'verde' => 0, 'amarillo' => 3, 'foto' => true,
+            'referencia' => 'Práctica: ningún caso vencido sin dueño',
+            'formula' => 'Casos abiertos con el vencimiento de solución ya pasado (foto)', 'fuente' => 'TIC_SOLICITUDES',
+            'responsable' => 'Líder de la mesa de servicios', 'frecuencia' => 'real',
+            'accionRojo' => 'Atender primero los casos vencidos.',
+            'accionAmarillo' => 'Revisar los casos a punto de vencer.',
+        ],
+
+        // ─────────────────────────────── Mantenimiento (SMRP) ───────────────────────────────
+        'mtto_preventivo' => [
+            'nombre' => 'Órdenes de trabajo preventivas', 'area' => 'mantenimiento', 'perspectiva' => 'aprendizaje', 'marco' => 'SMRP · Trabajo planeado',
+            'unidad' => '%', 'sentido' => 'mayor', 'verde' => 80, 'amarillo' => 60,
+            'referencia' => 'SMRP: clase mundial con 80–85 % o más de trabajo planeado',
+            'formula' => 'Órdenes preventivas / órdenes creadas', 'fuente' => 'ORDENES_TRABAJOS',
+            'responsable' => 'Jefe de mantenimiento', 'frecuencia' => 'mensual',
+            'accionRojo' => 'Revisar los equipos con más correctivos y ponerles plan preventivo.',
+            'accionAmarillo' => 'Ajustar las frecuencias del plan en el comité del mes.',
+        ],
+        'mtto_cumplimiento' => [
+            'nombre' => 'Preventivos hechos a tiempo', 'area' => 'mantenimiento', 'perspectiva' => 'procesos', 'marco' => 'SMRP · Cumplimiento del plan',
+            'unidad' => '%', 'sentido' => 'mayor', 'verde' => 90, 'amarillo' => 80,
+            'referencia' => 'SMRP: cumplimiento del preventivo ≥ 90 %',
+            'formula' => 'Preventivas cerradas a más tardar en su fecha estimada / preventivas con fecha estimada en el periodo', 'fuente' => 'ORDENES_TRABAJOS',
+            'responsable' => 'Jefe de mantenimiento', 'frecuencia' => 'semanal',
+            'accionRojo' => 'Programar hoy las preventivas vencidas y conseguir los insumos.',
+            'accionAmarillo' => 'Revisar en la semana la carga de los técnicos y los repuestos.',
+        ],
+        'mtto_mttr' => [
+            'nombre' => 'Horas de parada por correctivo', 'area' => 'mantenimiento', 'perspectiva' => 'procesos', 'marco' => 'SMRP · MTTR',
+            'unidad' => 'h', 'sentido' => 'menor', 'verde' => 8, 'amarillo' => 24,
+            'referencia' => 'Referencia interna: el equipo vuelve a operar el mismo día',
+            'formula' => 'Promedio de horas de parada de las correctivas cerradas', 'fuente' => 'ORDENES_TRABAJOS (ORTR_HORASPARADA)',
+            'responsable' => 'Jefe de mantenimiento', 'frecuencia' => 'semanal',
+            'accionRojo' => 'Revisar las paradas largas: repuesto, técnico o proveedor externo.',
+            'accionAmarillo' => 'Tener en stock los repuestos de las fallas que más se repiten.',
+        ],
+        'mtto_vencidos' => [
+            'nombre' => 'Rutinas de mantenimiento vencidas', 'area' => 'mantenimiento', 'perspectiva' => 'aprendizaje', 'marco' => 'SMRP · Pendientes',
+            'unidad' => 'rutinas', 'sentido' => 'menor', 'verde' => 0, 'amarillo' => 3, 'foto' => true,
+            'referencia' => 'Práctica: ninguna rutina vencida',
+            'formula' => 'Rutinas del plan en estado VENCIDO (foto)', 'fuente' => 'MTTO_PROGRAMACION',
+            'responsable' => 'Jefe de mantenimiento', 'frecuencia' => 'real',
+            'accionRojo' => 'Generar hoy las órdenes de las rutinas vencidas.',
+            'accionAmarillo' => 'Revisar las rutinas que vencen en los próximos 7 días.',
+        ],
+
+        // ─────────────────────────────── Facturación y cartera ───────────────────────────────
+        'fac_aceptacion' => [
+            'nombre' => 'Prefacturas aceptadas por el cliente', 'area' => 'facturacion', 'perspectiva' => 'financiera', 'marco' => 'Del pedido al cobro',
+            'unidad' => '%', 'sentido' => 'mayor', 'verde' => 90, 'amarillo' => 75,
+            'referencia' => 'Meta del área: ≥ 90 % aceptadas',
+            'formula' => 'Prefacturas aceptadas / prefacturas del periodo', 'fuente' => 'PREFACTURAS',
+            'responsable' => 'Coordinador de facturación', 'frecuencia' => 'semanal',
+            'accionRojo' => 'Llamar hoy a los clientes con prefacturas sin aceptar.',
+            'accionAmarillo' => 'Revisar en la semana las causas de rechazo o demora.',
+        ],
+        'fac_dias' => [
+            'nombre' => 'Días de la prefactura a la aceptación', 'area' => 'facturacion', 'perspectiva' => 'financiera', 'marco' => 'Del pedido al cobro',
+            'unidad' => 'días', 'sentido' => 'menor', 'verde' => 3, 'amarillo' => 7,
+            'referencia' => 'Referencia interna: cada día de demora atrasa el recaudo',
+            'formula' => 'Promedio de (aceptación - prefacturación) de las aceptadas', 'fuente' => 'PREFACTURAS',
+            'responsable' => 'Coordinador de facturación', 'frecuencia' => 'semanal',
+            'accionRojo' => 'Revisar hoy las prefacturas más viejas sin aceptar.',
+            'accionAmarillo' => 'Acordar con los clientes un plazo de revisión.',
+        ],
+        'cart_vencida' => [
+            'nombre' => 'Cartera vencida', 'area' => 'cartera', 'perspectiva' => 'financiera', 'marco' => 'Gestión de crédito',
+            'unidad' => '%', 'sentido' => 'menor', 'verde' => 20, 'amarillo' => 30, 'foto' => true,
+            'referencia' => 'Práctica de crédito: 20 % o menos del saldo vencido',
+            'formula' => 'Saldo vencido / saldo total del último corte (foto)', 'fuente' => 'FIN_CARTERA_DOCS',
+            'responsable' => 'Jefe de cartera', 'frecuencia' => 'semanal',
+            'accionRojo' => 'Llamar esta semana a los 10 clientes con más saldo vencido.',
+            'accionAmarillo' => 'Enviar el estado de cuenta a los clientes con saldo vencido.',
+        ],
+        'cart_mas90' => [
+            'nombre' => 'Cartera con más de 90 días', 'area' => 'cartera', 'perspectiva' => 'financiera', 'marco' => 'Gestión de crédito',
+            'unidad' => '%', 'sentido' => 'menor', 'verde' => 5, 'amarillo' => 10, 'foto' => true,
+            'referencia' => 'Práctica de crédito: 5 % o menos del saldo con más de 90 días',
+            'formula' => 'Saldo de 91 días en adelante / saldo total del último corte (foto)', 'fuente' => 'FIN_CARTERA_DOCS',
+            'responsable' => 'Jefe de cartera', 'frecuencia' => 'semanal',
+            'accionRojo' => 'Pasar a acuerdo de pago o cobro jurídico los saldos de más de 120 días.',
+            'accionAmarillo' => 'Revisar el cupo de crédito de los clientes con saldo de más de 90 días.',
+        ],
+
+        // ─────────────────────────────── Gestión humana y agrícola ───────────────────────────────
+        'tram_resueltos' => [
+            'nombre' => 'Trámites resueltos', 'area' => 'tramites', 'perspectiva' => 'cliente', 'marco' => 'Servicio interno',
+            'unidad' => '%', 'sentido' => 'mayor', 'verde' => 85, 'amarillo' => 70,
+            'referencia' => 'Meta del área: ≥ 85 % de los radicados en el periodo',
+            'formula' => 'Trámites finalizados / radicados en el periodo', 'fuente' => 'TRAMITESRADICADOS',
+            'responsable' => 'Coordinador de gestión humana', 'frecuencia' => 'semanal',
+            'accionRojo' => 'Revisar hoy los trámites detenidos y su fase.',
+            'accionAmarillo' => 'Revisar en la semana la fase donde más se demoran.',
+        ],
+        'tram_viejos' => [
+            'nombre' => 'Trámites abiertos hace más de 8 días', 'area' => 'tramites', 'perspectiva' => 'procesos', 'marco' => 'Lean · Gestión visual',
+            'unidad' => 'trámites', 'sentido' => 'menor', 'verde' => 0, 'amarillo' => 10, 'foto' => true,
+            'referencia' => 'Práctica: ningún trámite estancado',
+            'formula' => 'Trámites sin finalizar creados hace más de 8 días (foto)', 'fuente' => 'TRAMITESRADICADOS',
+            'responsable' => 'Coordinador de gestión humana', 'frecuencia' => 'diaria',
+            'accionRojo' => 'Mover hoy los trámites más viejos o cerrarlos con su respuesta.',
+            'accionAmarillo' => 'Revisar los trámites que están por cumplir 8 días.',
+        ],
+        'agr_margen' => [
+            'nombre' => 'Margen de las labores agrícolas', 'area' => 'agricola', 'perspectiva' => 'financiera', 'marco' => 'Rentabilidad',
+            'unidad' => '%', 'sentido' => 'mayor', 'verde' => 25, 'amarillo' => 15,
+            'referencia' => 'Meta del área: margen ≥ 25 %',
+            'formula' => '(venta - costo) / venta de los apuntamientos', 'fuente' => 'APUNTAMIENTOS',
+            'responsable' => 'Jefe agrícola', 'frecuencia' => 'mensual',
+            'accionRojo' => 'Revisar las labores con margen negativo y su tarifa.',
+            'accionAmarillo' => 'Revisar los costos de insumos y de mano de obra en el comité del mes.',
+        ],
+    ];
+}

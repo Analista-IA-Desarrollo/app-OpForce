@@ -1,0 +1,15 @@
+{
+  "name": "OpForce · La fuerza de la operación",
+  "short_name": "OpForce",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#17243D",
+  "theme_color": "#17243D",
+  "lang": "es",
+  "icons": [
+    { "src": "/assets/images/marca/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/images/marca/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/images/marca/opforce-icono-app-1024.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

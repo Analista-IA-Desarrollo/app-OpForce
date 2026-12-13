@@ -1,0 +1,375 @@
+.container-rutas {  /* se cambio 16 de octubre se hizo una copia */ 
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    padding-left: 0;
+}
+.div-column.index {
+    width: 42px;
+    min-width: 42px;
+    flex: 0 0 42px;
+}
+
+.div-column.index div.title{
+    width: 100%;
+}
+.div-column {
+    width: 190px;
+    min-width: 190px;
+    flex: 0 0 190px;
+    padding-left: 0;
+    padding-right: 0;
+    border-top: 1px solid #777;
+    border-left: 1px solid #777;
+    border-right: 1px solid #777;
+    height: fit-content; /* Asegura que los bordes se incluyan dentro del tamaño del elemento */
+    box-sizing: border-box;
+}
+.div-column div.title {
+    padding: 8px 4px; 
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Dispositivos móviles (pantallas de hasta 768px de ancho) */
+@media (max-width: 767px) {
+
+.contenedor-tabla-rutas {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+    padding-left: 15px;
+}
+
+    .div-column.index {
+        width: 38px;
+        min-width: 38px;
+        flex: 0 0 38px;
+    }
+
+    .div-column:not(.index) {
+        width: 100px;
+        min-width: 100px;
+        flex: 0 0 100px;
+    }
+
+    .div-column div.title {
+        width: 100%;
+        min-height: 42px;
+        height: auto;
+        padding: 5px 2px;
+        font-size: 12px;
+        line-height: 1.2;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        box-sizing: border-box;
+    }
+
+    .div-row {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .div-row button {
+        display: block;
+        width: 100%;
+        min-height: 34px;
+        padding: 5px 2px;
+        font-size: 12px;
+        line-height: 1.2;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        box-sizing: border-box;
+    }
+
+    .div-row.index .btn {
+        width: 100%;
+        padding: 5px 1px;
+        font-size: 12px;
+    }
+}
+
+/* Mover la tabla hacia la derecha en escritorio */
+
+/* Posición y tamaño de la tabla en escritorio */
+
+/* Transportes Secundarios: tabla a la izquierda y monitor a la derecha */
+@media (min-width: 768px) {
+
+    .fila-control-t2 {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 350px;
+        column-gap: 20px;
+        align-items: start;
+        width: 100%;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box;
+    }
+
+    .fila-control-t2 > .contenedor-tabla-rutas {
+        grid-column: 1;
+        position: static !important;
+        left: auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow-x: auto;
+        box-sizing: border-box;
+    }
+
+    .fila-control-t2 > .col-lg-3.col-md-4 {
+        grid-column: 2;
+        position: static !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box;
+    }
+
+    .fila-control-t2 .container-rutas {
+        display: flex;
+        justify-content: flex-start;
+        align-items: flex-start;
+        width: max-content;
+        max-width: none;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .fila-control-t2 .div-column:not(.index) {
+        width: 200px;
+        min-width: 200px;
+        flex: 0 0 200px;
+    }
+
+    .fila-control-t2 .div-column div.title {
+        font-size: 19px;
+    }
+
+    .fila-control-t2 .div-row button {
+        font-size: 19px;
+        padding: 7px 3px;
+    }
+}
+  /* Se desactivó temporalmente el margen negativo entre columnas.
+*/
+/*
+.div-column + .div-column {
+    margin-left: -1px;
+}
+*/
+.div-row {
+    border-top: 1px solid #777;
+    border-bottom: 1px solid #777;
+    border-left: 0;
+    border-right: 0;
+    box-sizing: border-box;
+}
+
+.div-row + .div-row {
+    margin-top: -1px;
+}
+.div-row button { 
+    width: 100%;  /* Ajusta el margen para evitar duplicación del borde inferior */
+    padding: 6px 3px;
+    font-size: 18px;
+    line-height: 1.25;
+    white-space: normal;
+    box-sizing: border-box;
+}
+.div-row button:hover{
+    background-color: var(--color-background-op25);
+    transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    transform: scale(1.05);
+    box-shadow: 0 6px 6px rgba(0, 0, 0, 0.2);
+}
+.div-row.index{
+    padding:0;
+}
+
+.div-row.index .btn {
+    width: 100%;
+    padding: 6px 2px;
+    font-size: 16px;
+    margin: 0;
+}
+/* ==========================
+   MONITOR KOF - 06/07/2026
+========================== */
+
+.monitor-header{
+    margin-bottom:10px;
+}
+
+.monitor-header .panel-heading{
+    padding:10px;
+}
+
+.monitor-header h4{
+    margin:2px 0;
+}
+
+.monitor-header small{
+    display:block;
+    font-size:12px;
+}
+
+.monitor-header .panel-body{
+    padding:10px;
+}
+
+.monitor-header .alert{
+    margin-bottom:8px;
+    padding:8px;
+}
+
+.monitor-header .alert h3{
+    margin:4px 0;
+    font-size:22px;
+}
+
+.monitor-header .alert h5{
+    margin:2px 0;
+    font-size:13px;
+}
+
+.monitor-header .progress{
+    margin-bottom:8px;
+    height:18px;
+}
+.monitor-header .col-xs-6{
+    padding:4px;
+}
+
+.monitor-header .alert,
+.monitor-header .panel{
+    margin-bottom:0;
+}
+
+@media (max-width:991px){
+
+    .monitor-header{
+        margin-top:20px;
+    }
+
+    .monitor-header .col-xs-6{
+        width:50%;
+    }
+
+}
+
+
+/* Aumentar tamaño de textos del monitor y controles derechos */
+@media (min-width: 992px) {
+    .monitor-header .panel-heading strong {
+        font-size: 20px;
+    }
+
+    .monitor-header .panel-heading small {
+        font-size: 16px;
+    }
+
+    .monitor-header .panel-heading h4 {
+        font-size: 22px;
+    }
+
+    .monitor-header .alert strong {
+        font-size: 17px;
+    }
+
+    .monitor-header .alert h3 {
+        font-size: 28px;
+    }
+
+    .monitor-header .alert h5 {
+        font-size: 16px;
+    }
+
+    .col-lg-3.col-md-4 > .panel-default .panel-heading {
+        font-size: 17px;
+    }
+
+    .col-lg-3.col-md-4 > .panel-default .panel-body {
+        font-size: 16px;
+    }
+
+    .col-lg-3.col-md-4 > .alert h3 {
+        font-size: 30px;
+    }
+
+    .col-lg-3.col-md-4 > .alert {
+        font-size: 16px;
+    }
+}
+/* AJUSTE DEFINITIVO: tablero de Transportes Secundarios */
+@media (min-width: 768px) {
+
+    /* Contenedor principal: tabla a la izquierda, monitor a la derecha */
+    .row.fila-control-t2 {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 350px !important;
+        column-gap: 20px !important;
+        align-items: start !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Columna de la tabla */
+    .row.fila-control-t2 > .contenedor-tabla-rutas {
+        grid-column: 1 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        position: static !important;
+        left: auto !important;
+        float: none !important;
+        overflow-x: auto !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Tabla pegada al lado izquierdo de su columna */
+    .row.fila-control-t2 > .contenedor-tabla-rutas > .container-rutas {
+        display: flex !important;
+        justify-content: flex-start !important;
+        align-items: flex-start !important;
+        width: max-content !important;
+        max-width: none !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding: 0 !important;
+        float: none !important;
+    }
+
+    /* Columna del monitor */
+    .row.fila-control-t2 > .col-lg-3.col-md-4 {
+        grid-column: 2 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        position: static !important;
+        float: none !important;
+        box-sizing: border-box !important;
+    }
+}

@@ -1,0 +1,23 @@
+node_modules
+.git
+.gitignore
+vendor
+db-init.zip
+storage/logs/*
+*.antes-claude
+**/node_modules
+.env.*
+_respaldo*
+_to_delete
+Claude outputs
+docs/historico
+.env.antes*
+tests
+docs
+*.bak*
+docker-compose.yml.bak*
+scripts/*.sql
+
+# Cachés de Laravel del equipo: se generan dentro del contenedor
+bootstrap/cache/*.php
+bootstrap/cache/*.tmp

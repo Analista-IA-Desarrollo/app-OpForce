@@ -1,0 +1,40 @@
+# Entorno de SIMULACIÓN de Indega: la misma app (mismo código montado) contra una COPIA de la base.
+# Sirve para ver un día completo con datos simulados sin tocar la base real (zafora_nueva).
+#
+#   Levantar:  docker compose -f docker-compose.yml -f docker-compose.simulacion.yml up -d sim
+#   Abrir:     https://localhost:8444   (en el celular: https://<IP-del-PC>.sslip.io:8444)
+#   (los manuales usan otro puerto, 8445: scripts/manuales/crear-copia.sh)
+#   Apagar:    docker compose -f docker-compose.yml -f docker-compose.simulacion.yml stop sim
+#
+# La base opforce_simulacion se crea y se llena con: php artisan indega:simular (ver docs/modulos/indega-simulacion.md).
+# Las variables de aquí ganan sobre el .env (Laravel no sobrescribe variables que ya existen en el entorno).
+services:
+  sim:
+    image: siamotools-local
+    ports:
+      - "8444:443"
+    # Los mismos volúmenes que «web» (los anclajes YAML no cruzan archivos).
+    volumes:
+      - ./storage:/var/www/html/storage
+      - ./app:/var/www/html/app
+      - ./resources:/var/www/html/resources
+      - ./routes:/var/www/html/routes
+      - ./config:/var/www/html/config
+      - ./database:/var/www/html/database
+      - ./.env:/var/www/html/.env:ro
+      - ./docker/php-uploads.ini:/usr/local/etc/php/conf.d/zz-uploads.ini:ro
+      - ./public/assets/images/empleadores:/var/www/html/public/assets/images/empleadores
+    environment:
+      ASSET_URL: ""
+      APACHE_RUN_USER: www-data
+      APACHE_RUN_GROUP: www-data
+      DB_DATABASE: opforce_simulacion
+      # Cookie distinta: entrar a la simulación no cierra la sesión de la app real (mismo equipo, otro puerto).
+      SESSION_COOKIE: opforce_simulacion_session
+      APP_NAME: "OpForce SIMULACIÓN"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - laravel

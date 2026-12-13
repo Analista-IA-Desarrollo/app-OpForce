@@ -1,0 +1,103 @@
+/* vietnamese */
+@font-face {
+  font-family: 'Quicksand';
+  font-style: normal;
+  font-weight: 400;
+  src: url(https://fonts.gstatic.com/s/quicksand/v30/6xK-dSZaM9iE8KbpRA_LJ3z8mH9BOJvgkP8o58m-wi40.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Quicksand';
+  font-style: normal;
+  font-weight: 400;
+  src: url(https://fonts.gstatic.com/s/quicksand/v30/6xK-dSZaM9iE8KbpRA_LJ3z8mH9BOJvgkP8o58i-wi40.woff2) format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Quicksand';
+  font-style: normal;
+  font-weight: 400;
+  src: url(https://fonts.gstatic.com/s/quicksand/v30/6xK-dSZaM9iE8KbpRA_LJ3z8mH9BOJvgkP8o58a-wg.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.form-login .panel { background: rgba(255, 255, 255, 0.8); }
+.form-login .panel .checkbox {
+	margin-bottom: 0px;
+	margin-top: 0px;
+}
+.btn-recovery {
+	padding-bottom: 0px;
+	padding-top: 0px;
+	padding-left: 0px;
+}
+
+.logo.background {
+	opacity: 0.2;
+	z-index: -10;
+	position: absolute;
+	background-position: center !important;
+}
+
+.form-login {
+	display: flex;
+	height: 100%;
+	justify-content: flex-start;
+}
+.square-left {
+	height: 100%;
+	z-index: 10;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+.square-left .title {
+	position: absolute;
+	margin-bottom: 40px;
+}
+.square-left .title h1 {
+	font-family: 'Quicksand';
+	font-size: 50px;
+}
+.square-left .title .alert {
+	font-size: large;
+	margin-right: 30px;
+}
+.square-left img {
+	z-index: -1;
+	opacity: 0.2;
+	width: fit-content;
+	max-height: 60%;
+}
+.square-right {
+	position: absolute;
+	height: 100%;
+	right: 0;
+	bottom: 20px;
+	/*background: var(--color-background);*/
+	background: linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(255,255,255,1) 20%, var(--color-background) 100%);
+	border-left: 1px var(--color-background) solid;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+.square-right .panel {
+	z-index: 10;
+}
+.square-right .logo {
+	z-index: 5;
+}
+
+@media only screen and (max-width: 768px) {
+	.square-left .title {
+		right: 0px;
+	}
+	.square-left .title .alert {
+		margin-right: 0px;
+	}
+	.square-right {
+		height: auto;
+	}
+}

@@ -1,0 +1,86 @@
+/* =====================================================================
+   Ingreso · OpForce
+   Izquierda azul noche con el símbolo OpForce (los arcos llegan uno a uno
+   y luego el símbolo gira muy despacio); derecha el formulario sobre Bruma.
+   ===================================================================== */
+html.sui body { background: #F5F7F7 !important; }
+.acc {
+	--acc-fondo: #F5F7F7; --acc-texto: #17243D; --acc-sec: #4F5E64; --acc-borde: #CFD8DB; --acc-campo: #FFFFFF;
+	--acc-pet: #18509E; --acc-pet-h: #134386;
+	min-height: 100vh; display: flex; flex-wrap: wrap; background: var(--acc-fondo); color: var(--acc-texto);
+	font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+html.sui-dark .acc { --acc-fondo: #0D1526; --acc-texto: #EEF3F4; --acc-sec: #93A3A9; --acc-borde: #34425E; --acc-campo: #111C30; --acc-pet: #18509E; --acc-pet-h: #2F6BC0; }
+html.sui-dark body { background: #0D1526 !important; }
+
+/* ── Marca ── */
+.acc-marca {
+	position: relative; overflow: hidden; flex: 1 1 520px; min-height: 560px; box-sizing: border-box;
+	padding: 48px 56px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
+	background: #17243D; color: #fff;
+}
+.acc-mosaico { position: absolute; right: -120px; bottom: -120px; width: min(480px, 64%); height: auto; opacity: .7; animation: acc-giro 90s linear 1.6s infinite; }
+@keyframes acc-giro { to { transform: rotate(360deg); } }
+.acc-mosaico circle[style] { animation: acc-pieza .7s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 140ms + 150ms); transform-box: fill-box; transform-origin: center; }
+.acc-figura { animation: acc-aparece .6s ease .8s both; }
+@keyframes acc-aparece { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .acc-mosaico, .acc-mosaico * { animation: none !important; } }
+@keyframes acc-pieza { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
+@keyframes acc-respira { 0%, 100% { transform: scale(1); } 50% { transform: scale(.86); } }
+.acc-marca__logo { position: relative; display: flex; align-items: center; gap: 12px; color: #fff !important; text-decoration: none !important; font-size: 20px; font-weight: 800; align-self: flex-start; }
+.acc-marca__txt { position: relative; display: flex; flex-direction: column; gap: 16px; max-width: 440px; animation: acc-sube .6s ease .2s both; }
+@keyframes acc-sube { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.acc-marca__txt h1 { margin: 0; font-size: 46px; line-height: 1.05; font-weight: 800; letter-spacing: -.02em; color: #fff; }
+.acc-marca__txt p { margin: 0; font-size: 16px; line-height: 1.6; color: #D2DCDF; }
+.acc-marca__pie { position: relative; font-size: 13px; color: #C3CFD3; }
+
+/* ── Formulario ── */
+.acc-panel { position: relative; flex: 1 1 420px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 28px 28px; box-sizing: border-box; }
+.acc-tema { position: absolute; top: 20px; right: 20px; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--acc-borde); background: var(--acc-campo); color: var(--acc-texto); display: grid; place-items: center; cursor: pointer; }
+.acc-form { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 20px; animation: acc-sube .5s ease both; }
+.acc-form__cab { display: flex; flex-direction: column; gap: 8px; }
+.acc-form__cab h2 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -.02em; color: var(--acc-texto); }
+.acc-form__cab p { margin: 0; font-size: 15px; color: var(--acc-sec); }
+.acc-campo { display: flex; flex-direction: column; gap: 6px; }
+.acc-campo label { margin: 0; font-size: 14px; font-weight: 700; color: var(--acc-texto); }
+.acc-input {
+	width: 100%; height: 50px; padding: 0 16px; box-sizing: border-box; border: 1px solid var(--acc-borde); border-radius: 12px;
+	background: var(--acc-campo); color: var(--acc-texto); font: inherit; font-size: 15px;
+}
+.acc-input:focus { outline: 3px solid #7FA6DB; border-color: var(--acc-pet); }
+.acc-input[aria-invalid="true"] { border-color: #8A3F57; }
+.acc-input.is-falta { animation: acc-tiembla .35s ease; }
+@keyframes acc-tiembla { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.acc-clave { position: relative; display: block; }
+.acc-clave .acc-input { padding-right: 52px; }
+.acc-ver { position: absolute; right: 3px; top: 3px; width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--acc-sec); cursor: pointer; }
+.acc-ver:hover { color: var(--acc-texto); }
+.acc-ayuda-campo { font-size: 12px; color: var(--acc-sec); }
+.acc-ayuda-campo.is-alerta { color: #8A3F57; font-weight: 700; }
+html.sui-dark .acc-ayuda-campo.is-alerta { color: #E8A5B9; }
+.acc-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.acc-fila a { font-size: 14px; font-weight: 700; color: var(--acc-pet) !important; }
+html.sui-dark .acc-fila a { color: #7FA6DB !important; }
+.acc-recordar { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; color: var(--acc-texto); cursor: pointer; }
+.acc-recordar input { width: 20px; height: 20px; margin: 0; accent-color: #18509E; }
+.acc-entrar {
+	display: flex; align-items: center; justify-content: center; gap: 10px; height: 52px; border: 0; border-radius: 12px;
+	background: var(--acc-pet); color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .15s;
+}
+.acc-entrar:hover { background: var(--acc-pet-h); }
+.acc-entrar:disabled { opacity: .85; cursor: progress; }
+.acc-ayuda { margin: 0; font-size: 13px; color: var(--acc-sec); text-align: center; }
+.acc-aviso { padding: 14px 16px; border-radius: 14px; font-size: 14px; background: #E5EEF1; color: #1F3F4A; }
+.acc-aviso--error { background: #F4E6EB; color: #5E2A3B; }
+html.sui-dark .acc-aviso { background: #16294A; color: #A9C5EE; }
+html.sui-dark .acc-aviso--error { background: #3A1F29; color: #E8A5B9; }
+.acc-pie { margin-top: 32px; font-size: 12px; color: var(--acc-sec); }
+
+@media (max-width: 900px) {
+	.acc-marca { min-height: 0; padding: 32px 24px; gap: 24px; }
+	.acc-mosaico { width: 220px; right: -30px; bottom: -30px; opacity: .55; }
+	.acc-marca__txt h1 { font-size: 32px; }
+	.acc-marca__pie { display: none; }
+	.acc-panel { padding: 36px 20px 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .acc *, .acc-mosaico * { animation: none !important; } }

@@ -1,0 +1,210 @@
+.navbar-custom {
+	background-color: var(--color-background);
+	border-color: var(--color-background-hover);
+}
+
+.navbar-custom .navbar-brand:hover,
+.navbar-custom .navbar-brand:focus {
+	color: var(--color-text-hover);
+}
+
+.navbar-custom .navbar-brand,
+.navbar-custom .navbar-text,
+.navbar-custom .navbar-link,
+.navbar-custom .navbar-nav > li > a,
+footer div > small,
+footer div > small > a {
+	color: var(--color-text);
+	background-color: var(--color-background);
+}
+
+.navbar-custom .navbar-nav > li > a:hover,
+.navbar-custom .navbar-nav > li > a:focus {
+	color: var(--color-text-hover);
+	background-color: var(--color-background-hover);
+}
+.navbar-custom .navbar-nav > .active > a,
+.navbar-custom .navbar-nav > .active > a:hover,
+.navbar-custom .navbar-nav > .active > a:focus,
+footer div > small > a:hover,
+footer div > small > a:focus {
+	color: var(--color-text-hover);
+	background-color: var(--color-background-hover);
+}
+
+.navbar-header > .nav > .dropdown.open > .dropdown-toggle,
+.navbar-custom .navbar-nav > .open > a,
+.navbar-custom .navbar-nav > .open > a:hover,
+.navbar-custom .navbar-nav > .open > a:focus {
+	color: var(--color-text-hover);
+	background-color: var(--color-background-hover);
+}
+.navbar-custom .navbar-toggle {
+	border-color: var(--color-background-hover);
+}
+.navbar-custom .navbar-toggle:hover,
+.navbar-custom .navbar-toggle:focus {
+	background-color: var(--color-background-hover);
+}
+.navbar-custom .navbar-toggle .icon-bar {
+	background-color: var(--color-text);
+}
+.navbar-custom .navbar-collapse,
+.navbar-custom .navbar-form {
+	border-color: var(--color-text);
+}
+.navbar-custom .navbar-link:hover {
+	color: var(--color-text-hover);
+}
+
+/* Sidebar *********************/
+
+#sidebar-area .nav>li>a:hover, #sidebar-area .nav>li>a:focus,
+#sidebar-area .nav>li:hover, #sidebar-area .nav>li:focus,
+#sidebar-area .nav>li.active, .sidebar ul li a.active {
+	color: var(--color-text-hover);
+	background-color: var(--color-background-hover);
+}
+
+#sidebar-area .nav>li:hover>a,
+li.nav.nav-first-level.active>a,
+.nav.nav-second-level.collapse>li.active>a,
+.navbar-custom > .navbar-header > .nav > li.dropdown.active>a,
+.navbar-custom>.navbar-header>.nav>.dropdown>.dropdown-toggle.active>a{
+	color: var(--color-text-hover);
+	border-bottom-color: var(--color-background-hover);
+}
+
+#sidebar > li.nav-first-level > a{
+	letter-spacing: normal !important;
+}
+
+#sidebar ul.nav{
+	font-weight: normal;
+	letter-spacing: normal;
+}
+
+#sidebar > li:nth-child(2) > ul > li.nav-header-level.active > ul > li:nth-child(1) > a
+
+#sidebar-area .nav>li>a.active, #sidebar-area .nav>li:hover>a,
+#sidebar ul li.nav-body-level>a.active ,
+#sidebar-area .nav>li.nav-header-level.active,
+#sidebar .nav.active {
+	font-weight: bold;
+	letter-spacing: -0.5px;
+}
+
+.sidebar a {
+	color: var(--color-text);
+	border-bottom-color: var(--color-background);
+}
+.sidebar .nav-second-level,
+.sidebar .nav-second-level .nav-third-level {
+	background-color: var(--color-background);
+}
+
+.sidebar ul li {
+	border-bottom-color: var(--color-background-hover);
+	background-color: var(--color-background);
+}
+
+/*  nav-*-level  */
+body.sidebar-closed #wrapper #sidebar li:hover > ul.nav-second-level,
+body.sidebar-closed #wrapper #sidebar li:hover > ul.nav-third-level {
+	background-color: var(--color-background);
+	border-bottom-color: white;
+}
+
+	body.sidebar-closed #wrapper #sidebar li:hover > ul.nav-second-level::-webkit-scrollbar-track {
+		-webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+		background-color: var(--color-scrollbar);
+	}
+
+	body.sidebar-closed #wrapper #sidebar li:hover > ul.nav-second-level::-webkit-scrollbar, 
+	body.sidebar-closed #wrapper #sidebar li:hover > ul.nav-third-level::-webkit-scrollbar {
+		background-color: var(--color-scrollbar);
+	}
+	body.sidebar-closed #wrapper #sidebar li:hover > ul.nav-second-level::-webkit-scrollbar-thumb, 
+	body.sidebar-closed #wrapper #sidebar li:hover > ul.nav-third-level::-webkit-scrollbar-thumb {
+		background-color: var(--color-scrollbar-thumb);
+	}
+
+/************************/
+a.dropdown-toggle {
+	color: var(--color-text);
+	text-decoration: none;
+}
+
+.navbar-custom > .nav > li > a:focus,
+.nav > li > a:hover {
+	text-decoration: none;
+	color: var(--color-text-hover);
+	background-color: var(--color-background-hover);
+}
+
+.nav.navbar-top-links > li > a:hover{
+	-moz-transform: scale(1.1);
+	-webkit-transform: scale(1.1);
+	-o-transform: scale(1.1);
+	transform: scale(1.1);
+	font-weight: bold;
+}
+
+.nav.navbar-top-links > li > a:hover:not(.active){
+	letter-spacing: -0.4px;
+}
+
+.navbar-custom .navbar-nav > li > .dropdown-menu {
+	background-color: var(--color-background);
+}
+.navbar-custom .navbar-nav > li > .dropdown-menu > li > a {
+	color: var(--color-text);
+	background-color: var(--color-background);
+}
+.navbar-custom .navbar-nav > li > .dropdown-menu > li > a:hover,
+.navbar-custom .navbar-nav > li > .dropdown-menu > li > a:focus {
+	color: var(--color-text-hover);
+	background-color: var(--color-background-hover);
+}
+.navbar-custom .navbar-nav > li > .dropdown-menu > li.divider {
+	background-color: var(--color-background-hover);
+}
+
+.navbar-custom > .navbar-header > .nav > li.dropdown.active,
+.navbar-custom > .navbar-header > .nav > .dropdown > .dropdown-toggle.active  {
+	font-weight: bold;
+	color: var(--color-text-hover);
+	background-color: var(--color-background-hover);
+}
+
+.navbar-custom .navbar-nav .open .dropdown-menu > .active > a,
+.navbar-custom .navbar-nav .open .dropdown-menu > .active > a:hover,
+.navbar-custom .navbar-nav .open .dropdown-menu > .active > a:focus {
+	color: var(--color-text-hover);
+	background-color: var(--color-background-hover);
+}
+
+body, #wrapper {
+	color: var(--color-body-text);
+	background-color: var(--color-body-bground);
+}
+
+
+.info-login{
+	color: var(--color-text);
+	position: fixed;
+	top: 16px;
+	left: 60px;
+	z-index: 1030;
+}
+@media(max-width:768px) {
+	.info-login{
+		position: absolute;
+	}
+}
+
+
+a.dropdown-collapse i,
+a.dropdown-toggle i {
+    color: var(--color-icon);
+}

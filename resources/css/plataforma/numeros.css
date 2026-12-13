@@ -1,0 +1,43 @@
+/* EcoGestion · Números y unidades (resources/js/plataforma/numeros.js) */
+.eg-num-real { display: none !important; }
+.eg-num-wrap { position: relative; display: block; width: 100%; }
+.input-group > .eg-num-wrap--grupo { display: table-cell; width: 100%; position: relative; z-index: 2; }
+.eg-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Unidad dentro del campo: «kg», «personas», «$»… como una etiqueta al borde de la caja,
+   separada por una línea, con espacio a la medida de la palabra (--eg-u-ch = letras de la unidad). */
+.eg-num-suf {
+	position: absolute; top: 1px; bottom: 1px; right: 1px; z-index: 3; pointer-events: none;
+	display: flex; align-items: center; padding: 0 12px;
+	border-left: 1px solid var(--border, #d6dce3); border-radius: 0 10px 10px 0;
+	background: var(--subtle, #f6f8fb); color: var(--muted, #6d7580);
+	font-size: .82em; font-weight: 650; letter-spacing: .01em; white-space: nowrap; line-height: 1;
+}
+.eg-num-suf--antes { right: auto; left: 1px; border-left: 0; border-right: 1px solid var(--border, #d6dce3); border-radius: 10px 0 0 10px; }
+.eg-num-wrap--suf > input.eg-num { padding-right: calc(var(--eg-u-ch, 3) * .62em + 40px) !important; }
+.eg-num-wrap--antes > input.eg-num { padding-left: calc(var(--eg-u-ch, 1) * .62em + 34px) !important; }
+.eg-num-wrap:focus-within > .eg-num-suf { color: var(--area, var(--primary, #107460)); }
+
+/* Selector de unidad dentro del campo: g / kg / t */
+.eg-num-wrap--sel > input.eg-num { padding-right: calc(var(--eg-u-ch, 2) * .62em + 52px) !important; }
+.eg-num-wrap > select.eg-num-unidad {
+	position: absolute !important; top: 1px !important; right: 1px !important; bottom: 1px !important; z-index: 3;
+	width: auto !important; height: auto !important; min-height: 0 !important; max-width: none; padding: 0 8px 0 12px !important; margin: 0 !important;
+	border: 0 !important; border-left: 1px solid var(--border, #d6dce3) !important; border-radius: 0 3px 3px 0; box-shadow: none !important;
+	background: var(--subtle, #f6f8fb); color: var(--text, #141b26);
+	font-size: .85em; font-weight: 650; cursor: pointer;
+}
+.eg-num-unidad:focus { outline: 2px solid var(--ring, rgba(24, 80, 158, .3)); outline-offset: -2px; }
+.eg-num-unidad:disabled { cursor: default; opacity: .7; }
+
+.eg-num-nota { display: block; margin-top: 3px; font-size: 11.5px; color: var(--muted, #6d7580); text-align: right; }
+
+/* Tablas */
+td.eg-num-celda { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.eg-num-u { opacity: .65; font-size: .85em; font-weight: 600; }
+.eg-num-uh { font-weight: 500; opacity: .65; white-space: nowrap; }
+html.sui .eg-num-wrap > select.eg-num-unidad { border-radius: 0 11px 11px 0; }
+html.sui .eg-num-suf { border-radius: 0 11px 11px 0; }
+html.sui .eg-num-suf--antes { border-radius: 11px 0 0 11px; }
+html.sui .input-group .eg-num-suf { border-radius: 0; }
+html.sui .input-group .eg-num-wrap > select.eg-num-unidad { border-radius: 0; }

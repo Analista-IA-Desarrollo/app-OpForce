@@ -1,0 +1,35 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\ParametroGeneral;
+use Illuminate\Database\Seeder;
+
+class ParametrosGeneralesTableSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     *
+     * @return void
+     */
+    public function run()
+    {
+        // Seeder que contiene los parámetros generales iniciales de la operación
+
+        $params = [
+            ['PAGE_DESCRIPCION' => 'ORIGENES_DESTINOS_FEMSA', 'PAGE_VALOR' => 'NO APLICA,ADES,ALAMAR,BOGOTA,BUENAVENTURA,BUGA,DIAGEO,GLOBAL,HUB INDEGA,IPIALES,KELLOGGS,MANANTIAL,MEDELLIN,MONDELEZ,MONSTER,PASTO,PEREIRA,POPAYAN,SUPERALIMENTOS,TOCANCIPA,TULUA,TUMACO', 'PAGE_OBSERVACIONES' => 'DEFINE EL LISTADO DE POSIBLES ORIGENES O DESTINOS PARA LA OPERACIÓN LOGÍSTICA'],
+            ['PAGE_DESCRIPCION' => 'META_MINUTOS_FEMSA', 'PAGE_VALOR' => '72', 'PAGE_OBSERVACIONES' => 'DEFINE EL LÍMITE DE TIEMPO ACORDADO PARA EL SERVICIO DE CARGUE Y DESCARGUE'],
+            ['PAGE_DESCRIPCION' => 'TIPOS_PERSONAL', 'PAGE_VALOR' => 'PROPIO,CONTRATISTA', 'PAGE_OBSERVACIONES' => 'DEFINE LOS TIPOS DE PERSONAL QUE PRESTAN SERVICIO EN LA COMPAÑÍA'],
+            ['PAGE_DESCRIPCION' => 'TIPOS_ANOTACIONES', 'PAGE_VALOR' => 'ADMINISTRATIVA,GENERAL,SERVICIO,OTRA', 'PAGE_OBSERVACIONES' => 'DEFINE LOS TIPOS DE ANOTACIONES EXISTENTES PARA EL CONTEXTO DE UNA ORDEN DE SERVICIO'],
+            ['PAGE_DESCRIPCION' => 'DASHBOARD_COLORS_INTERPOLATE', 'PAGE_VALOR' => 'rgb(32 34 75);rgb(24 80 157)', 'PAGE_OBSERVACIONES' => 'RANGO DE COLORES SOBRE EL CUAL SE PINTARAN LAS BARRAS DE GRÁFICOS CON UN DEGRADO DE 5%. CADA COLOR DEBE ESTAR EN FORMATO RGB. PUEDEN SER 2 O 3 COLORES, SEPARADOS POR PUNTO Y COMA. EJEMPLO: rgb(234, 153, 153);rgb(255, 255, 0);rgb(61, 133, 198) '],
+            ['PAGE_DESCRIPCION' => 'HORAS_LABORALES_DIARIAS_MAX', 'PAGE_VALOR' => '7.33', 'PAGE_OBSERVACIONES' => 'CANTIDAD DE HORAS LABORALES DIARIAS PERMITIDAS.'],
+        ];
+        foreach ($params as $param) {
+            try {
+                ParametroGeneral::create($param + ['PAGE_CREADOPOR' => 'seeder']);
+            } catch (\Exception $e) {
+                $this->command->warn(' ...'.$e->getMessage());
+            }
+        }
+    }
+}

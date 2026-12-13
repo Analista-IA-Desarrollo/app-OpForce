@@ -1,0 +1,59 @@
+/*
+ * INDEGA nativo · ajustes propios de OpForce sobre los estilos de la app original (indega.css).
+ * Todo va dentro de .trazo para no afectar el resto de la plataforma.
+ */
+
+/* Raíz del panel dentro de OpForce: fondo y tipografía de Indega, sin pelear con Bootstrap. */
+html .trazo.idg-panel { background: var(--bg); color: var(--tx); border-radius: 16px; padding: 18px; min-height: 60vh; font-size: 13px; line-height: 1.45; }
+html .trazo .panel { margin-bottom: 0; }
+html .trazo .panel-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+html .trazo h1, html .trazo h2, html .trazo h3, html .trazo h4 { font-family: inherit; color: inherit; }
+html .trazo a.btn { text-decoration: none; color: var(--tx); }
+html .trazo .btn { min-height: 0; line-height: 1.2; letter-spacing: 0; text-transform: none; }
+html .trazo .btn[disabled] { opacity: .55; cursor: not-allowed; }
+html .trazo label { font-weight: inherit; }
+html .trazo table { background: transparent; }
+
+/* Controles sueltos (selects / inputs / textarea fuera de .field) con la apariencia de Indega. */
+html .trazo .idg-sel, html .trazo .idg-area, html .trazo .field textarea {
+	font-family: inherit; font-size: 12.5px; color: var(--tx); background: var(--panel2); border: 1px solid var(--line2);
+	border-radius: 8px; padding: 7px 10px; outline: none; min-width: 0;
+}
+html .trazo .idg-area, html .trazo .field textarea { width: 100%; resize: vertical; font-size: 13px; }
+html .trazo .idg-sel:focus, html .trazo .idg-area:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+/* Quien solo puede ver (clientes-indega sin indega-operar) no ve los botones de acción. */
+html .trazo.idg-solo-ver [data-op] { display: none !important; }
+
+/* Avisos cortos (toast). */
+html .trazo .idg-toasts { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); display: grid; gap: 8px; z-index: 3000; width: min(92vw, 440px); pointer-events: none; }
+html .trazo .idg-toast { background: var(--elev); color: var(--tx); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 11px 14px; font-size: 13px; font-weight: 600; box-shadow: var(--shadow-lg); animation: fadeIn .18s ease; transition: opacity .3s, transform .3s; }
+html .trazo .idg-toast.ok { border-left-color: var(--s-done); }
+html .trazo .idg-toast.warn { border-left-color: var(--s-active); }
+html .trazo .idg-toast.error { border-left-color: var(--s-not); }
+html .trazo .idg-toast.sale { opacity: 0; transform: translateY(6px); }
+
+/* Diálogos (los de la app de piso) también en el panel. */
+html .trazo .arm2-sheet-back { z-index: 2500; }
+
+/* Cargando… */
+html .trazo .arm-loading { min-height: 200px; }
+
+@media (max-width: 1000px) {
+	html .trazo .idg-dos { grid-template-columns: 1fr !important; }
+	html .trazo #f-lado { width: 100% !important; position: static !important; }
+}
+
+/* ─── App de piso (página propia, a pantalla completa) ─────────────────── */
+body.idg-piso { margin: 0; min-height: 100vh; background: #0B0E14; }
+body.idg-piso .trazo { min-height: 100vh; }
+html .trazo .idg-cam { position: relative; width: 100%; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: #000; }
+html .trazo .idg-cam video { width: 100%; height: 100%; object-fit: cover; }
+html .trazo .idg-cam .marco { position: absolute; inset: 18%; border: 3px solid rgba(255,255,255,.85); border-radius: 18px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); }
+
+/* QR de familias: al imprimir solo sale la hoja de QR (dentro del layout de OpForce). */
+@media print {
+	body:has(.qr-print-sheet) * { visibility: hidden; }
+	body:has(.qr-print-sheet) .qr-print-sheet, body:has(.qr-print-sheet) .qr-print-sheet * { visibility: visible; }
+	body:has(.qr-print-sheet) .qr-print-sheet { position: absolute; left: 0; top: 0; }
+}

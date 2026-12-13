@@ -1,0 +1,4 @@
+# Copiar a /opt/opforce/servidor.conf y completar (no va a git).
+AWS_REGION=us-east-1
+ECR_REGISTRO=123456789012.dkr.ecr.us-east-1.amazonaws.com
+ECR_REPOSITORIO=opforce

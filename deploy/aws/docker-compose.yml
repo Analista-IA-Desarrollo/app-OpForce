@@ -1,0 +1,36 @@
+# OpForce en AWS (un servidor EC2 con Docker). Vive en el servidor en /opt/opforce junto a .env y desplegar.sh.
+# La base de datos es externa (DB_HOST en .env). La imagen la publica bitbucket-pipelines.yml en ECR.
+#   IMAGEN=<cuenta>.dkr.ecr.<region>.amazonaws.com/opforce:<versión>  (lo pone desplegar.sh)
+
+x-opforce: &opforce
+  image: ${IMAGEN:?Falta IMAGEN}
+  env_file: .env
+  restart: unless-stopped
+  volumes:
+    # Lo que suben los usuarios y los registros. Con ARCHIVOS_DISCO=s3 los adjuntos nuevos van al bucket;
+    # las fotos y documentos de los módulos antiguos siguen aquí (ver docs/04-operacion/aws.md).
+    - ./datos/storage:/var/www/html/storage
+    - ./datos/fotos:/var/www/html/public/fotos
+    - ./datos/empleadores:/var/www/html/public/assets/images/empleadores
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  web:
+    <<: *opforce
+    environment: { ROL: web }
+    ports:
+      - "${PUERTO_HTTPS:-443}:443"
+
+  queue:
+    <<: *opforce
+    environment: { ROL: queue }
+    command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=300", "--max-time=3600"]
+    healthcheck: { disable: true }
+
+  scheduler:
+    <<: *opforce
+    environment: { ROL: scheduler }
+    command: ["php", "artisan", "schedule:work"]
+    healthcheck: { disable: true }

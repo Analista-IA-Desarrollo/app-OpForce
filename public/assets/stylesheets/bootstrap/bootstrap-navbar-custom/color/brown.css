@@ -1,0 +1,13 @@
+@import '../navbar.css';
+
+:root {
+  --color-text: #ecf0f1 !important;
+  --color-text-hover: #ECE9E4 !important;
+  --color-background: #8A6D3B !important;
+  --color-background-op25: #8A6D3B40;
+  --color-background-op50: #8A6D3B7F;
+  --color-background-op75: #8A6D3BBF;
+  --color-background-hover: #4F370E !important;
+  --color-scrollbar-thumb: #060400 !important;
+  --color-scrollbar: #DFC18F !important;
+}

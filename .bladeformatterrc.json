@@ -1,0 +1,16 @@
+{
+  "indentSize": 1,
+  "useTabs": true,
+  "wrapAttributes": "auto",
+  "wrapLineLength": 120,
+  "wrapAttributesMinAttrs": 2,
+  "indentInnerHtml": true,
+  "endWithNewLine": true,
+  "endOfLine": "CRLF",
+  "sortTailwindcssClasses": true,
+  "sortHtmlAttributes": "none",
+  "noMultipleEmptyLines": true,
+  "noPhpSyntaxCheck": false,
+  "noSingleQuote": false,
+  "extraLiners": []
+}

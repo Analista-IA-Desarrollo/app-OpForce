@@ -1,0 +1,240 @@
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+}
+th {
+    background-color: #f2f2f2;
+}
+.progress{
+    margin-bottom: 0px;
+}
+.progress-bar{
+    color: initial;
+}
+.error-icon {
+    color: #F44336;
+    font-weight: bold;
+    margin-left: 10px;
+}
+.calif-icon {
+    font-size: 24px;
+    text-align: center;
+}
+.calif-good {
+    color: #4CAF50;
+}
+.calif-bad {
+    color: #F44336;
+}
+#date-selector, #button-group {
+    margin-bottom: 20px;
+    text-align: center;
+}
+.button-spacing {
+    margin-right: 10px;
+}
+
+.blink-warning .blink,
+.blink-warning.blink td,
+.blink-warning > td.time-difference,
+.blink-warning > td.progreso {
+  background-color: #fff6c6;
+  animation: blinker 3s ease-out infinite;
+}
+
+.blink-danger .blink,
+.blink-danger.blink td,
+.blink-danger > td.time-difference,
+.blink-danger > td.progreso {
+  background-color: #f2dede;
+  animation: blinker 1s ease-out infinite;
+}
+
+.blink-danger .time-difference,
+.blink-warning .time-difference{
+  color: #FF0000;
+}
+
+.progress{
+  font-weight: 900;
+  /* text-shadow: 1px 1px 2px white; */
+}
+
+
+@keyframes blinker {
+  50% {
+    background-color: transparent;
+  }
+}
+
+#table-tiemposservicios {
+    background-color: white;
+    color: black;
+}
+#table-tiemposservicios td h2 {
+    margin-top: 0;
+}
+#table-tiemposservicios tr.finish {
+    /*animation: shake 0.82s cubic-bezier(.36,.07,.19,.97) both;
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    perspective: 1000px;*/
+    background-color: #cce5ff;
+}
+@keyframes shake {
+    10%, 90% { transform: translate3d(-1px, 0, 0); }
+    20%, 80% { transform: translate3d(2px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+    40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+
+.panel-pill-sm .huge{
+    font-stretch: condensed;
+}
+
+/* Dispositivos móviles (pantallas de hasta 768px de ancho) */
+@media (max-width: 767px) {
+    #tab-dashboard, .container-table {
+        padding-right: 0px;
+        padding-left: 0px;
+    }
+    .panel-pill-sm .huge{
+        font-size: 30px;
+    }
+}
+
+/* Tabletas (pantallas entre 769px y 990px de ancho) */
+@media (min-width: 768px) and (max-width: 989px) {
+    #tab-dashboard, .container-table {
+        padding-right: 5px;
+        padding-left: 5px;
+    }
+    .panel-pill-sm .huge{
+        font-size: 38px;font-stretch: condensed;
+    }
+}
+
+/* Pantallas de escritorio medianas (entre 990px y 1200px de ancho) */
+@media (min-width: 990px) and (max-width: 1199px) {
+    #tab-dashboard, .container-table {
+        padding-right: 0px;
+        padding-left: 0px;
+    }
+    .panel-pill-sm .huge {
+        font-size: 42px;
+    }
+}
+
+/* Pantallas de escritorio medianas (entre 1201px y 1540px de ancho) */
+@media (min-width: 1200px) and (max-width: 1540px) {
+    #tab-dashboard, .container-table {
+        padding-right: 0px;
+        padding-left: 0px;
+    }
+    .panel-pill-sm .huge {
+        font-size: 28px;
+    }
+}
+
+/* Pantallas de escritorio grandes (más de 1540px de ancho) */
+@media (min-width: 1541px) {
+    #tab-dashboard, .container-table {
+        padding-right: 5px;
+        padding-left: 5px;
+    }
+    .panel-pill-sm .huge {
+        font-size: 40px;
+    }
+}
+
+
+@media (max-width: 1199px) {
+    .container-table > div.pull-right > .input-checkbox {
+        position: absolute;
+        top: -34px;
+        right: -14px;
+    }
+    .container-table > div.pull-right > .input-checkbox input.form-control{
+        height: 20px;
+    }
+    .container-table > div.pull-right > .input-checkbox label.control-label{
+        font-size: 12px;
+        position: relative;
+        left: -2px;
+    }
+}
+@media (min-width: 1200px) {
+    .container-table > div.pull-right > .input-checkbox {
+        position: absolute;
+        top: -50px;
+        right: 75px;
+    }
+    .container-table > div.pull-right > .input-checkbox .form-control{
+        height: 24px;
+    }
+}
+
+.container-table-stats{
+    width:100%;
+    display: flex;
+    justify-content: center;
+}
+#table-stats {
+    width: 80%;
+}
+#table-stats * {
+    text-align: center;
+}
+
+
+
+.flip {
+    display: inline-block;
+    perspective: 1000px;
+}
+
+.flip-inner {
+    display: inline-block;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+}
+
+.flip.flip-up .flip-inner {
+    transform: rotateX(-180deg);
+}
+
+.flip-top, .flip-bottom {
+    position: absolute;
+    backface-visibility: hidden;
+}
+
+.flip-top {
+    transform-origin: bottom;
+}
+
+.flip-bottom {
+    transform-origin: top;
+    transform: rotateX(180deg);
+}
+
+
+/*
+.row-panel-pill{
+    display: flex;
+    align-items: stretch;
+}
+.row-panel-pill .col-panel{
+    flex: 1;
+    display: flex;
+}
+.panel-pill{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+*/
